@@ -1,0 +1,18 @@
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /api
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:p6spy:mariadb://127.0.0.1:3306/ai_music_beat}
+    username: ${DB_USERNAME:ai_music_beat}
+    password: ${DB_PASSWORD:}
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+project:
+  static-path: ${PROJECT_STATIC_PATH:./data}
+wuxianpu:
+  admin:
+    password: ${ADMIN_CONSOLE_PASSWORD:}

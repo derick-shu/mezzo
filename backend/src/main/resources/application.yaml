@@ -1,0 +1,38 @@
+server:
+  tomcat:
+    max-swallow-size: 100MB
+  error:
+    whitelabel:
+      enabled: false
+spring:
+  application:
+    name: ai-music-beat
+  datasource:
+    driverClassName: com.p6spy.engine.spy.P6SpyDriver
+    url: ${DB_URL:jdbc:p6spy:mariadb://127.0.0.1:3306/ai_music_beat}
+    username: ${DB_USERNAME:ai_music_beat}
+    password: ${DB_PASSWORD:}
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+  # Redis configuration
+  redis:
+    redisson:
+      file: classpath:redisson.yaml
+  jackson:
+    deserialization:
+      fail-on-ignored-properties: true
+      read-date-timestamps-as-nanoseconds: false
+    serialization:
+      write-dates-as-timestamps: true
+      write-date-timestamps-as-nanoseconds: false
+
+token:
+  enable: true
+  secret: ${TOKEN_SECRET:}
+project:
+  static-path: ${PROJECT_STATIC_PATH:./data}
+
+imageRec:
+  serverUrl: ${IMAGE_REC_SERVER_URL:http://127.0.0.1:6000}

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="main_color">#FFFFFF</color>
+    <color name="bg_color">#F6F6F6</color>
+    <color name="white">#FFFFFF</color>
+    <color name="transparent">#00000000</color>
+
+    <color name="tv_color_main">#754AF0</color>
+    <color name="tv_black">#333333</color>
+    <color name="tv_4C4C4C">#4C4C4C</color>
+    <color name="tv_color">#333333</color>
+
+    <color name="line_color80">#EAEAEA</color>
+    <color name="color_ED722E">#ED722E</color>
+    <color name="tv_80666A75">#80666A75</color>
+    <color name="tv_111111">#111111</color>
+    <color name="tv_666A75">#666A75</color>
+
+</resources>

@@ -1,0 +1,129 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+def apiBaseUrl = project.findProperty('apiBaseUrl') ?: 'http://10.0.2.2:8080/api/'
+def staticBaseUrl = project.findProperty('staticBaseUrl') ?: apiBaseUrl.replaceFirst('/api/?$', '/api/static/')
+def releaseStorePath = project.findProperty('wuxianpu.release.storeFile')
+def releaseStorePasswordValue = project.findProperty('wuxianpu.release.storePassword')
+def releaseKeyAliasValue = project.findProperty('wuxianpu.release.keyAlias')
+def releaseKeyPasswordValue = project.findProperty('wuxianpu.release.keyPassword')
+def debugStorePath = project.findProperty('wuxianpu.debug.storeFile')
+def debugStorePasswordValue = project.findProperty('wuxianpu.debug.storePassword')
+def debugKeyAliasValue = project.findProperty('wuxianpu.debug.keyAlias')
+def debugKeyPasswordValue = project.findProperty('wuxianpu.debug.keyPassword')
+def releaseSigningReady = [releaseStorePath, releaseStorePasswordValue, releaseKeyAliasValue, releaseKeyPasswordValue].every { it }
+def releaseTaskRequested = gradle.startParameter.taskNames.any { it.toLowerCase().contains('release') }
+
+if (releaseTaskRequested && !releaseSigningReady) {
+    throw new GradleException('Release signing is not configured. Add wuxianpu.release.* values to your Gradle user properties.')
+}
+
+android {
+    namespace 'com.customizebeat.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.customizebeat.app"
+        minSdk 25
+        targetSdk 35
+        versionCode 20251220
+        versionName "1.0.4"
+        buildConfigField "String", "API_BASE_URL", "\"${apiBaseUrl}\""
+        buildConfigField "String", "STATIC_BASE_URL", "\"${staticBaseUrl}\""
+    }
+    signingConfigs {
+        keyStore {
+            if (debugStorePath && debugStorePasswordValue && debugKeyAliasValue && debugKeyPasswordValue) {
+                storeFile file(debugStorePath)
+                storePassword debugStorePasswordValue
+                keyAlias debugKeyAliasValue
+                keyPassword debugKeyPasswordValue
+            }
+        }
+        releaseKey {
+            if (releaseSigningReady) {
+                storeFile file(releaseStorePath)
+                storePassword releaseStorePasswordValue
+                keyAlias releaseKeyAliasValue
+                keyPassword releaseKeyPasswordValue
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.releaseKey
+        }
+        debug {
+            if (debugStorePath && debugStorePasswordValue && debugKeyAliasValue && debugKeyPasswordValue) {
+                signingConfig signingConfigs.keyStore
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    applicationVariants.all { variant ->
+        variant.outputs.all {
+            if ("release" == variant.buildType.name) {
+                outputFileName = "beat_${versionName}.apk"
+            }
+        }
+    }
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+    viewBinding {
+        enabled = true
+    }
+    buildToolsVersion '35.0.0'
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.8.0'
+    implementation 'androidx.appcompat:appcompat:1.5.0'
+    implementation 'com.google.android.material:material:1.5.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    def camerax_version = "1.3.1"
+    implementation "androidx.camera:camera-camera2:${camerax_version}"
+    implementation "androidx.camera:camera-lifecycle:${camerax_version}"
+    implementation "androidx.camera:camera-view:${camerax_version}"
+    implementation "androidx.camera:camera-extensions:${camerax_version}"
+    implementation "androidx.camera:camera-core:${camerax_version}"
+
+    implementation 'androidx.lifecycle:lifecycle-extensions:2.2.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.4.1'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.5.0'
+    implementation 'androidx.activity:activity-ktx:1.4.0'
+    implementation 'androidx.fragment:fragment-ktx:1.4.1'
+    implementation 'androidx.room:room-ktx:2.4.2'
+
+    implementation "com.geyifeng.immersionbar:immersionbar:3.2.2"
+    implementation "com.geyifeng.immersionbar:immersionbar-ktx:3.2.2"
+    implementation 'com.geyifeng.immersionbar:immersionbar-components:3.2.2'
+
+    implementation "com.blankj:utilcodex:1.31.1"
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.0"
+
+    implementation 'com.squareup.okhttp3:okhttp:4.9.1'
+    implementation 'com.squareup.okhttp3:logging-interceptor:4.9.1'
+    implementation 'com.squareup.retrofit2:retrofit:2.9.0'
+    implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
+
+    implementation 'com.kunminx.arch:unpeek-livedata:7.8.0'
+    implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.5.0'
+    implementation  'io.github.scwang90:refresh-layout-kernel:3.0.0-alpha'
+    implementation  'io.github.scwang90:refresh-header-classics:3.0.0-alpha'
+    implementation  'io.github.scwang90:refresh-footer-classics:3.0.0-alpha'
+
+    implementation "io.github.cymchad:BaseRecyclerViewAdapterHelper4:4.1.4"
+    implementation 'com.github.getActivity:XXPermissions:23.0'
+
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
+    annotationProcessor 'com.github.bumptech.glide:compiler:4.16.0'
+    implementation 'io.github.smallmarker:tagflowlayout:1.2'
+}

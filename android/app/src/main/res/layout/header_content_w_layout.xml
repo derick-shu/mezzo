@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="50dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:id="@+id/backAction"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:paddingLeft="@dimen/dimen_14"
+        android:paddingRight="@dimen/dimen_18">
+
+        <ImageView
+            android:id="@+id/backImage"
+            android:layout_width="21dp"
+            android:layout_height="18dp"
+            android:src="@mipmap/back_w" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/headerTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="#333333"
+        android:textSize="20sp"
+        tools:text="Pro Metronome" />
+</LinearLayout>

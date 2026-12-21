@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000"
+    android:orientation="vertical"
+    tools:context=".activity.TakePhotoActivity">
+
+    <View
+        android:id="@+id/topViewSpace"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        tools:layout_height="10dp" />
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/backAction"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:paddingLeft="@dimen/dimen_14"
+            android:paddingRight="@dimen/dimen_18">
+
+            <ImageView
+                android:layout_width="21dp"
+                android:layout_height="18dp"
+                android:src="@mipmap/back_w" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/choosePdf"
+            android:layout_width="100dp"
+            android:layout_height="35dp"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:gravity="center"
+            android:layout_marginRight="@dimen/dimen_16"
+            android:text="Choose PDF"
+            android:layout_centerVertical="true"
+            android:layout_alignParentEnd="true"
+            android:background="@drawable/choose_pdf_bg"/>
+    </RelativeLayout>
+
+    <FrameLayout
+        android:id="@+id/photoContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="#C5C5C5">
+        <androidx.camera.view.PreviewView
+            android:id="@+id/viewFinder"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"/>
+    </FrameLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/photoRv"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dimen_45"
+        android:layout_marginTop="@dimen/dimen_6" />
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dimen_66"
+        android:layout_marginLeft="@dimen/dimen_35"
+        android:layout_marginTop="@dimen/dimen_16"
+        android:layout_marginRight="@dimen/dimen_35"
+        android:layout_marginBottom="@dimen/dimen_20"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/pickPicture"
+            android:layout_width="@dimen/dimen_48"
+            android:layout_height="@dimen/dimen_48"
+            android:background="@drawable/pick_picture_bg_shape"
+            android:gravity="center"
+            android:layout_alignParentLeft="true"
+            android:layout_centerVertical="true">
+
+            <ImageView
+                android:layout_width="@dimen/dimen_27"
+                android:layout_height="@dimen/dimen_18"
+                android:src="@mipmap/photo" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/takePicture"
+            android:layout_width="@dimen/dimen_66"
+            android:layout_height="@dimen/dimen_66"
+            android:background="@drawable/take_photo_first_bg_shape"
+            android:gravity="center"
+            android:layout_centerInParent="true"
+            android:layout_centerVertical="true">
+
+            <ImageView
+                android:layout_width="@dimen/dimen_54"
+                android:layout_height="@dimen/dimen_54"
+                android:src="@drawable/take_photo_second_bg_shape" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/takePictureNext"
+            android:layout_width="@dimen/dimen_80"
+            android:layout_height="@dimen/dimen_30"
+            android:background="@drawable/pick_picture_next_bg_shape"
+            android:gravity="center"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true">
+
+            <TextView
+                android:id="@+id/takePictureNum"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Next(0)"
+                android:textColor="#FFFFFF"
+                android:layout_marginTop="-2dp"
+                android:textSize="14sp" />
+        </LinearLayout>
+    </RelativeLayout>
+</LinearLayout>

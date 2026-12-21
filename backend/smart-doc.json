@@ -1,0 +1,6 @@
+{
+  "outPath": "doc",
+  "allInOne": true,
+  "requestExample": true,
+  "responseExample": true
+}

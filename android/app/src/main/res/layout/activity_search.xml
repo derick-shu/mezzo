@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FFFFFF"
+    android:orientation="vertical"
+    tools:context=".activity.SearchActivity">
+
+    <View
+        android:id="@+id/topViewSpace"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        tools:layout_height="10dp" />
+
+    <include
+        android:id="@+id/headerBar"
+        layout="@layout/header_content_layout" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dimen_40"
+        android:layout_marginLeft="@dimen/dimen_16"
+        android:layout_marginTop="4dp"
+        android:layout_marginRight="@dimen/dimen_16"
+        android:background="@drawable/search_grey_shape"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/selectMode"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_marginLeft="12dp"
+            android:gravity="center"
+            android:paddingRight="2dp"
+            android:text="author"
+            android:textColor="#333333"
+            android:textSize="14sp" />
+
+        <ImageView
+            android:id="@+id/selectModeIcon"
+            android:layout_width="@dimen/dimen_9"
+            android:layout_height="@dimen/dimen_9"
+            android:layout_marginTop="2dp"
+            android:src="@mipmap/arrow" />
+
+        <EditText
+            android:id="@+id/inputContent"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginLeft="15dp"
+            android:layout_weight="1"
+            android:background="@null"
+            android:hint="search"
+            android:maxLines="1"
+            android:textColor="#333333"
+            android:textColorHint="#AAAAAA"
+            android:textCursorDrawable="@drawable/custom_cursor"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:id="@+id/searchBtn"
+            android:layout_width="@dimen/dimen_52"
+            android:layout_height="@dimen/dimen_32"
+            android:layout_marginRight="@dimen/dimen_4"
+            android:background="@drawable/search_right_shape"
+            android:gravity="center">
+
+            <ImageView
+                android:layout_width="@dimen/dimen_18"
+                android:layout_height="@dimen/dimen_18"
+                android:src="@mipmap/search_w" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/historyLl"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/dimen_16"
+        android:layout_marginRight="@dimen/dimen_6"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="History"
+            android:textColor="#333333"
+            android:textSize="@dimen/dimen_16" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <ImageView
+            android:id="@+id/deleteHistory"
+            android:layout_width="@dimen/dimen_36"
+            android:layout_height="@dimen/dimen_36"
+            android:padding="@dimen/dimen_10"
+            android:src="@mipmap/delelte" />
+    </LinearLayout>
+
+    <com.smallmarker.tagflowlayout.TagFlowLayout
+        android:id="@+id/historyLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:tagSpacingHorizontal="@dimen/dimen_8"
+        app:tagSpacingVertical="@dimen/dimen_10"
+        android:layout_marginTop="10dp"
+        android:layout_marginRight="@dimen/dimen_16"
+        android:layout_marginLeft="@dimen/dimen_16"/>
+
+    <com.scwang.smart.refresh.layout.SmartRefreshLayout
+        android:id="@+id/searchRefresh"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:srlEnableLoadMoreWhenContentNotFull="false">
+
+        <com.scwang.smart.refresh.header.ClassicsHeader
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:id="@+id/emptyView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="110dp"
+                    android:layout_height="110dp"
+                    android:src="@mipmap/image_e"
+                    android:layout_marginTop="150dp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="9dp"
+                    android:text="No results found"
+                    android:textColor="#4C4C4C"
+                    android:textSize="@dimen/sp_12" />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/searchRv"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:overScrollMode="never" />
+        </RelativeLayout>
+
+        <com.scwang.smart.refresh.footer.ClassicsFooter
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </com.scwang.smart.refresh.layout.SmartRefreshLayout>
+
+</LinearLayout>

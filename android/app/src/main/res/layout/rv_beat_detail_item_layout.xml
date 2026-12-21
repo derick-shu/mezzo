@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="40dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:id="@+id/itemLl"
+    tools:background="@drawable/beat_detail_item_bg"
+    android:layout_marginTop="8dp">
+
+    <ImageView
+        android:id="@+id/selectImg"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_marginRight="@dimen/dimen_12"
+        android:src="@mipmap/normal" />
+
+    <TextView
+        android:id="@+id/beatNum"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="1"
+        android:textColor="#D49CFF"
+        android:textSize="16sp" />
+
+    <LinearLayout
+        android:id="@+id/contentLl"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginLeft="@dimen/dimen_12"
+        android:background="@drawable/beat_detail_item_bg_shape"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/beatPaiNum"
+            android:layout_width="@dimen/dimen_60"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="4/4"
+            android:textColor="#FFFFFF"
+            android:textSize="@dimen/sp_14" />
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="12dp"
+            android:background="#624969" />
+
+        <TextView
+            android:id="@+id/beatBpm"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="BPM=60"
+            android:textColor="#FFFFFF"
+            android:textSize="@dimen/sp_14" />
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="12dp"
+            android:background="#624969" />
+
+        <LinearLayout
+            android:id="@+id/beatLoopLl"
+            android:layout_width="@dimen/dimen_24"
+            android:layout_height="@dimen/dimen_24"
+            android:layout_marginLeft="@dimen/dimen_15"
+            android:layout_marginRight="@dimen/dimen_16"
+            android:background="@mipmap/iocn_cycle"
+            android:gravity="center">
+
+            <TextView
+                android:id="@+id/beatLoopTv"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="2"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="12dp"
+            android:background="#624969" />
+
+        <LinearLayout
+            android:id="@+id/beatMore"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:paddingLeft="@dimen/dimen_16"
+            android:paddingRight="@dimen/dimen_20">
+
+            <TextView
+                android:layout_width="3dp"
+                android:layout_height="3dp"
+                android:background="@drawable/round_white_bg_shape" />
+
+            <TextView
+                android:layout_width="3dp"
+                android:layout_height="3dp"
+                android:layout_marginLeft="3dp"
+                android:background="@drawable/round_white_bg_shape" />
+
+            <TextView
+                android:layout_width="3dp"
+                android:layout_height="3dp"
+                android:layout_marginLeft="3dp"
+                android:background="@drawable/round_white_bg_shape" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

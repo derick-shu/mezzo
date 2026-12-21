@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginLeft="@dimen/dimen_10">
+
+    <ImageView
+        android:id="@+id/photoImg"
+        android:layout_width="@dimen/dimen_48"
+        android:layout_height="@dimen/dimen_48"
+        android:layout_marginTop="6dp"
+        android:scaleType="fitXY"
+        android:src="@mipmap/home_bg" />
+
+    <ImageView
+        android:id="@+id/photoDelete"
+        android:layout_width="@dimen/dimen_18"
+        android:layout_height="@dimen/dimen_18"
+        android:layout_marginLeft="-9dp"
+        android:layout_toRightOf="@id/photoImg"
+        android:src="@mipmap/photo_delete" />
+</RelativeLayout>

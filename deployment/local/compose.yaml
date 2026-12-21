@@ -1,0 +1,42 @@
+name: ai-sheet-local
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: ai_music_beat
+      MARIADB_USER: ai_music_beat
+      MARIADB_PASSWORD: ${LOCAL_DB_PASSWORD:?Run prepare.py first}
+      MARIADB_ROOT_PASSWORD: ${LOCAL_DB_ROOT_PASSWORD:?Run prepare.py first}
+    ports:
+      - "127.0.0.1:13306:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./.runtime/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:16402:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  web:
+    image: nginx:1.28-alpine
+    ports:
+      - "18081:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+volumes:
+  db-data:
+  redis-data:

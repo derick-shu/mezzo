@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:background="@drawable/beat_detail_item_bg"
+    android:paddingLeft="@dimen/dimen_16"
+    android:paddingTop="8dp"
+    android:paddingRight="@dimen/dimen_16"
+    android:paddingBottom="@dimen/dimen_16"
+    android:orientation="vertical"
+    android:layout_marginBottom="@dimen/dimen_16">
+
+    <TextView
+        android:id="@+id/beatPage"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:text="Page1"
+        android:textColor="#FFFFFF"
+        android:textSize="14sp" />
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/itemRv"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+</LinearLayout>

@@ -1,0 +1,17 @@
+<resources>
+    <!-- Base application theme. -->
+    <style name="cityTrafficTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <!-- Primary brand color. -->
+        <item name="colorPrimary">@color/main_color</item>
+        <item name="colorPrimaryVariant">@color/main_color</item>
+        <item name="colorOnPrimary">@color/main_color</item>
+        <item name="colorAccent">@color/main_color</item>
+    </style>
+
+    <style name="splashStyle" parent="cityTrafficTheme">
+        <item name="android:windowBackground">@mipmap/splash_bg</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

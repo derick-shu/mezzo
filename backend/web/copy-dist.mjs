@@ -1,0 +1,1 @@
+import{cp,mkdir,rm}from'node:fs/promises';const target='../src/main/resources/static/console';await mkdir(target,{recursive:true});for(const e of ['assets','index.html','strong.mp3','weak.mp3']){await rm(`${target}/${e}`,{recursive:true,force:true});await cp(`dist/${e}`,`${target}/${e}`,{recursive:true})}

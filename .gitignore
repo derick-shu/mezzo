@@ -1,0 +1,51 @@
+# ---- Secrets: never commit ----
+.env
+*.env
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+local.properties
+signing-info*
+mezzo-private/
+
+# ---- Model weights: published as a GitHub Release instead ----
+*.onnx
+*.pt
+
+# ---- Logs and runtime data ----
+*.log
+data/
+.runtime/
+
+# ---- Python ----
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# ---- Java / Maven ----
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# ---- Android / Gradle ----
+.gradle/
+build/
+captures/
+*.apk
+*.aab
+.externalNativeBuild/
+.cxx/
+
+# ---- Node / web console ----
+node_modules/
+dist/
+
+# ---- IDEs and OS ----
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

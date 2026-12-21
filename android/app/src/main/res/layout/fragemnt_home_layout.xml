@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FFFFFF"
+    android:orientation="vertical">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@mipmap/home_bg">
+
+        <View
+            android:id="@+id/topView"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:layout_height="10dp" />
+
+        <ImageView
+            android:id="@+id/homeTopLog"
+            android:layout_width="@dimen/dimen_104"
+            android:layout_height="@dimen/dimen_26"
+            android:layout_marginLeft="@dimen/dimen_17"
+            android:layout_marginTop="@dimen/dimen_20"
+            android:src="@mipmap/logo_top"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/topView" />
+
+
+        <LinearLayout
+            android:id="@+id/searchLl"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/dimen_40"
+            android:layout_marginLeft="@dimen/dimen_16"
+            android:layout_marginTop="@dimen/dimen_10"
+            android:layout_marginRight="@dimen/dimen_100"
+            android:background="@drawable/home_search_bg_shape"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/homeTopLog">
+
+            <ImageView
+                android:layout_width="@dimen/dimen_18"
+                android:layout_height="@dimen/dimen_18"
+                android:layout_marginLeft="@dimen/dimen_10"
+                android:src="@mipmap/search" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="4dp"
+                android:layout_marginTop="-2dp"
+                android:text="search music"
+                android:textColor="#AAAAAA"
+                android:textSize="@dimen/sp_14" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/nameLl"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:layout_marginRight="@dimen/dimen_10"
+            android:gravity="center"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toBottomOf="@id/searchLl"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/searchLl">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:src="@mipmap/my_head" />
+
+            <TextView
+                android:id="@+id/userName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:lines="1"
+                tools:text="Plenklenkton"
+                android:textColor="#FFFFFF"
+                android:textSize="@dimen/sp_12" />
+        </LinearLayout>
+
+        <!--<ImageView
+            android:layout_width="@dimen/dimen_83"
+            android:layout_height="@dimen/dimen_64"
+            android:layout_marginRight="@dimen/dimen_22"
+            android:layout_marginBottom="@dimen/dimen_10"
+            android:src="@mipmap/roboat"
+            app:layout_constraintBottom_toBottomOf="@id/searchLl"
+            app:layout_constraintEnd_toEndOf="@id/searchLl" />-->
+
+        <LinearLayout
+            android:id="@+id/centerLl"
+            android:layout_width="match_parent"
+            android:layout_height="32dp"
+            android:layout_marginTop="15dp"
+            android:orientation="horizontal"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/searchLl">
+
+            <LinearLayout
+                android:id="@+id/homeListLl"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/homeListTv"
+                    android:layout_width="wrap_content"
+                    android:layout_height="24dp"
+                    android:ellipsize="end"
+                    android:gravity="center"
+                    android:lines="1"
+                    android:text="Home List"
+                    android:textColor="@color/mine_tv_color_selector"
+                    android:textSize="@dimen/sp_12" />
+
+                <View
+                    android:id="@+id/homeListLine"
+                    android:layout_width="@dimen/dimen_50"
+                    android:layout_height="@dimen/dimen_4"
+                    android:background="@drawable/bg_line_shape" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/favoriteLl"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/favoriteTv"
+                    android:layout_width="wrap_content"
+                    android:layout_height="24dp"
+                    android:ellipsize="end"
+                    android:gravity="center"
+                    android:lines="1"
+                    android:text="My Favorites"
+                    android:textColor="@color/mine_tv_color_selector"
+                    android:textSize="@dimen/sp_12" />
+
+                <View
+                    android:id="@+id/favoriteLine"
+                    android:layout_width="@dimen/dimen_50"
+                    android:layout_height="@dimen/dimen_4"
+                    android:background="@drawable/bg_line_shape"
+                    android:visibility="invisible" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/upLoadLl"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/upLoadTv"
+                    android:layout_width="wrap_content"
+                    android:layout_height="24dp"
+                    android:ellipsize="end"
+                    android:gravity="center"
+                    android:lines="1"
+                    android:text="My Uploads"
+                    android:textColor="@color/mine_tv_color_selector"
+                    android:textSize="@dimen/sp_12" />
+
+                <View
+                    android:id="@+id/upLoadLine"
+                    android:layout_width="@dimen/dimen_50"
+                    android:layout_height="@dimen/dimen_4"
+                    android:background="@drawable/bg_line_shape"
+                    android:visibility="invisible" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/reworksLl"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/reworksTv"
+                    android:layout_width="wrap_content"
+                    android:layout_height="24dp"
+                    android:ellipsize="end"
+                    android:gravity="center"
+                    android:lines="1"
+                    android:text="My Reworks"
+                    android:textColor="@color/mine_tv_color_selector"
+                    android:textSize="@dimen/sp_12" />
+
+                <View
+                    android:id="@+id/reworksLine"
+                    android:layout_width="@dimen/dimen_50"
+                    android:layout_height="@dimen/dimen_4"
+                    android:background="@drawable/bg_line_shape"
+                    android:visibility="invisible" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.viewpager.widget.ViewPager
+        android:id="@+id/mineVp"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+</LinearLayout>

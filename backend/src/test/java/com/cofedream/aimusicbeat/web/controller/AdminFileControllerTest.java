@@ -1,0 +1,3 @@
+package com.cofedream.aimusicbeat.web.controller;
+import com.cofedream.aimusicbeat.web.properties.ProjectProperties;import org.junit.jupiter.api.Test;import java.nio.file.Files;import java.nio.file.Path;import static org.junit.jupiter.api.Assertions.*;import static org.mockito.Mockito.*;
+class AdminFileControllerTest{@Test void rejectsTraversalOutsideUploadRoot()throws Exception{Path root=Files.createTempDirectory("score-root");ProjectProperties p=mock(ProjectProperties.class);when(p.getUploadPath()).thenReturn(root.toString());AdminFileController c=new AdminFileController(p);assertEquals(404,c.file("../outside.jpg").getStatusCode().value());}}
