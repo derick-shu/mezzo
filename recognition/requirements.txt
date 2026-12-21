@@ -1,0 +1,10 @@
+# Recognition service dependencies (CPU only; no PyTorch or GPU needed).
+# Versions match deployment/local/requirements-verified.txt, tested on Python 3.10 and 3.13.
+Flask==3.1.2
+numpy==2.2.6
+onnxruntime==1.23.2
+opencv-python-headless==4.12.0.88
+pillow==12.1.1
+pyclipper==1.4.0
+shapely==2.1.2
+six==1.17.0

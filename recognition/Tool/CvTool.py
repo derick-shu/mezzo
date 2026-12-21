@@ -49,7 +49,6 @@ def GetAngle(image,k,T):
     _, binary = cv2.threshold(gray, T, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
     kernel = np.ones((15, 15), np.uint8)
     #binary = cv2.dilate(binary, kernel, iterations=1)
-    cv2.erode(binary, kernel, iterations=1)
     contours, _ = cv2.findContours(binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     xcontour = GetMaxContours(contours)
     u,d=GetContours(binary, xcontour,cv2.boundingRect(xcontour))
@@ -113,15 +112,38 @@ def GetRectImage(image,k,T):
     h,w,_ = image.shape
     new_size = (w // 2, h // 2)
     r_img = cv2.resize(image, new_size, interpolation=cv2.INTER_AREA)
+    # Note: the half-size image is rotated inside a full-size canvas, so the crop that comes out is
+    # about half resolution. The detectors were tuned on exactly this, so keep it.
     gray = cv2.cvtColor(r_img, cv2.COLOR_BGR2GRAY)
-    angle = GetAngle(r_img, k, T)
-    #print(angle)
+    try:
+        angle = GetAngle(r_img, k, T)
+    except Exception:
+        angle = 0.0  # no clear page outline (e.g. a tight scan): don't rotate
     center = (w // 2, h // 2)
     M = cv2.getRotationMatrix2D(center, angle, 1.0)
     rotated = cv2.warpAffine(gray, M, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
-    x, y, w, h=GetXYWH(rotated,k,T)
+    box = GetXYWH(rotated, k, T)
+    if box is None:
+        return rotated, T  # crop failed: keep the whole straightened page instead of crashing
+    x, y, w, h = box
     crimage = rotated[y:y + h, x:x + w]
-    return crimage,T
+    return crimage, T
+
+def GetRotatedPage(image, k=0, T=0):
+    """Straighten the page at the same half resolution as GetRectImage, without cropping.
+
+    Grand-staff detection (SegDet) is more reliable on phone photos when the page is not cropped,
+    because the brightness-based crop can cut off the edge of the music under uneven lighting.
+    """
+    h, w, _ = image.shape
+    r_img = cv2.resize(image, (w // 2, h // 2), interpolation=cv2.INTER_AREA)
+    gray = cv2.cvtColor(r_img, cv2.COLOR_BGR2GRAY)
+    try:
+        angle = GetAngle(r_img, k, T)
+    except Exception:
+        angle = 0.0
+    M = cv2.getRotationMatrix2D((w // 4, h // 4), angle, 1.0)
+    return cv2.warpAffine(gray, M, (w // 2, h // 2), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE), T
 
 def GetRowsRect(image):
     (h, w) = image.shape[:2]
