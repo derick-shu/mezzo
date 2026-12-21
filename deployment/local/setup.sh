@@ -102,16 +102,17 @@ step "Building the backend (the first build downloads Maven and the Java librari
 (cd "$ROOT/backend" && bash ./mvnw -B -ntp -Dtest='MusicAccessTest,FileNamesTest' -Dsurefire.failIfNoSpecifiedTests=false package) \
   || fail "Backend build failed (the error is above)"
 
+# "exec" makes $! the server itself, not a wrapper shell, so stop.sh stops the right process.
 step "Starting the recognition server (port 6000)"
 stop_pid "$LOGS/recognition.pid"
-(cd "$ROOT/recognition" && nohup "$ROOT/.venv/bin/python" MainServer.py > "$LOGS/recognition.log" 2>&1 & echo $! > "$LOGS/recognition.pid")
+(cd "$ROOT/recognition" && exec nohup "$ROOT/.venv/bin/python" MainServer.py > "$LOGS/recognition.log" 2>&1 & echo $! > "$LOGS/recognition.pid")
 wait_for_up http://127.0.0.1:6000/health 180 || fail "The recognition server did not start. See $LOGS/recognition.log"
 echo "Recognition server is up"
 
 step "Starting the backend (port 18080)"
 stop_pid "$LOGS/backend.pid"
 CFG_URI="$("$PY" -c 'import pathlib, sys; print(pathlib.Path(sys.argv[1]).resolve().as_uri())' "$HERE/.runtime/application-local.yaml")"
-(cd "$ROOT/backend" && nohup "$JAVA" -Dloader.path="$ROOT/backend/target/lib" -jar target/ai-music-beat.jar \
+(cd "$ROOT/backend" && exec nohup "$JAVA" -Dloader.path="$ROOT/backend/target/lib" -jar target/ai-music-beat.jar \
   --spring.config.additional-location="$CFG_URI" > "$LOGS/backend.log" 2>&1 & echo $! > "$LOGS/backend.pid")
 wait_for_up http://127.0.0.1:18080/api/actuator/health 240 || fail "The backend did not start. See $LOGS/backend.log"
 echo "Backend is up"
