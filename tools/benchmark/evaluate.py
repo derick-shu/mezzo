@@ -63,7 +63,7 @@ def summarize(recs):
             continue
         seq = sum(r['meter_accuracy'] for r in rs) / len(rs)
         print(f"  {name:13s} measure count exact {pct(rs, 'count_ok'):16s} meters right per measure {100 * seq:5.1f}%  "
-              f"first time signature {pct(rs, 'first_ok'):14s} tempo word {pct(rs, 'tempo_ok'):14s} metronome mark {pct(rs, 'bpm_ok'):14s} "
+              f"first time signature {pct(rs, 'first_ok'):14s} (meters the model knows {pct(rs, 'first_known_ok')}) tempo word {pct(rs, 'tempo_ok'):14s} metronome mark {pct(rs, 'bpm_ok'):14s} "
               f"BPM read where none is printed: {sum(r['invented_bpm'] for r in rs)}")
 
 
@@ -71,6 +71,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--data', default='bench_data', help='folder made by generate.py')
     ap.add_argument('--variants', default='scan,photo')
+    ap.add_argument('--save', help='write per-page results to this JSON file')
     args = ap.parse_args()
     data = os.path.abspath(args.data)
     manifest = json.load(open(os.path.join(data, 'manifest.json')))
@@ -78,6 +79,7 @@ def main():
     pieces = {}
     for m in manifest:
         pieces.setdefault(m['piece'], []).append(m)
+    saved = {}
     for variant in args.variants.split(','):
         recs, times = [], []
         for _, pages in sorted(pieces.items()):
@@ -94,14 +96,19 @@ def main():
                 gt = [NORM.get(x, x) for x in m['meters']]
                 first_page = m['page'] == 1
                 recs.append(dict(
+                    id=m['id'], gt_first=gt[0], read_first=meters[0] if meters else None,
                     grand=m['grand'], count_ok=len(meters) == len(gt),
                     meter_accuracy=max(0.0, 1 - edit_distance(meters, gt) / max(1, len(gt))),
                     first_ok=(meters[:1] == gt[:1]) if first_page else None,
+                    first_known_ok=(meters[:1] == gt[:1]) if first_page and m['meters'][0] not in OUT_OF_VOCAB else None,
                     tempo_ok=(tempo == (m['word'] or '').lower()) if first_page and m['word'] else None,
                     bpm_ok=(bpm == m['bpm']) if first_page and m['bpm'] else None,
                     invented_bpm=bool(bpm) and not (first_page and m['bpm'])))
         print(f"== {variant} ({len(recs)} pages, {sum(times) / len(times):.2f} s per page)")
         summarize(recs)
+        saved[variant] = recs
+    if args.save:
+        json.dump(saved, open(args.save, 'w'), indent=1)
 
 
 if __name__ == '__main__':

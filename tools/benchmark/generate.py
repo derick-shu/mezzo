@@ -1,8 +1,8 @@
 """Generate a synthetic sheet-music benchmark with exact ground truth.
 
-Usage: python generate.py --out bench_data --pieces 30 --seed 7
-(needs: pip install verovio cairosvg opencv-python-headless numpy; install the Leipzig font
-from the verovio package so metronome marks render, see README)
+Usage: python tools/benchmark/generate.py --out bench_data --pieces 30 --seed 7
+Needs: pip install verovio cairosvg opencv-python-headless numpy fonttools brotli,
+then python tools/benchmark/install_fonts.py once (so metronome marks render).
 
 Each piece is written as MusicXML, rendered with Verovio, rasterized with cairosvg,
 and optionally distorted to look like a phone photo. Ground truth per page:

@@ -2,6 +2,7 @@ import numpy as np
 import cv2
 import argparse
 import math
+import os
 from PIL import Image, ImageDraw, ImageFont
 
 def get_rotate_crop_image(img, points):
@@ -126,7 +127,11 @@ def text_visual(texts,
 
     font_size = 20
     txt_color = (0, 0, 0)
-    font = ImageFont.truetype(font_path, font_size, encoding="utf-8")
+    # No font file is bundled: pass font_path to draw text the default font lacks (e.g. Chinese).
+    if os.path.exists(font_path):
+        font = ImageFont.truetype(font_path, font_size, encoding="utf-8")
+    else:
+        font = ImageFont.load_default(font_size)
 
     gap = font_size + 5
     txt_img_list = []
