@@ -121,13 +121,14 @@ step "End-to-end check: upload a sample score through the API and wait for the c
   || fail "End-to-end check failed. See $LOGS/backend.log and $LOGS/recognition.log"
 
 LAN_IP="$( (ipconfig getifaddr en0 || ipconfig getifaddr en1 || hostname -I | awk '{print $1}') 2>/dev/null | head -1)"
+[ -n "$LAN_IP" ] || LAN_IP="<this computer's IP>"
 cat <<EOF
 
 Mezzo is running on this computer.
   Admin console   http://localhost:18081   (user admin, password = LOCAL_ADMIN_PASSWORD in deployment/local/.env)
   Backend API     http://localhost:18080/api
   Recognition     http://localhost:6000/health
-  Android app     build it pointing at  http://${LAN_IP:-<this computer's IP>}:18080/api/  (see README)
+  Android app     build it pointing at  http://$LAN_IP:18080/api/  (see README)
   Logs            deployment/local/.runtime/logs/
 Stop everything:  bash deployment/local/stop.sh
 EOF

@@ -24,6 +24,7 @@ data/
 __pycache__/
 *.pyc
 .venv/
+.venv-train/
 venv/
 
 # ---- Java / Maven ----
