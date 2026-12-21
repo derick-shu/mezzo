@@ -132,12 +132,20 @@ cd recognition && ../.venv/bin/python MainServer.py            # serves on 127.0
 .venv/bin/python recognition/Test.py recognition/samples/grand-staff-piano.png dual
 ```
 
+**Web demo:** upload a score in the browser, see the measures and time signatures it finds, and play the click track. It needs only Python, and downloads the models on the first run:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r recognition/requirements.txt -r demo/requirements.txt
+.venv/bin/python demo/app.py                                   # opens on http://127.0.0.1:7860
+```
+
 **Android app:** open `android/` in Android Studio and run it on an emulator. It talks to the local backend at `http://10.0.2.2:18080/api/`. For a phone on the same Wi-Fi network, run `./gradlew installDebug -PapiBaseUrl=http://<your computer's IP>:18080/api/`.
 
 ## Tests
 
 ```bash
 .venv/bin/pip install pytest && (cd recognition && ../.venv/bin/python -m pytest tests)   # recognition, 16 tests
+(cd demo && ../.venv/bin/python -m pytest)                                                # web demo, 6 tests
 (cd backend && ./mvnw test -Dtest='MusicAccessTest,FileNamesTest')                         # backend unit tests
 (cd backend/web && npm ci && npm test)                                                    # admin console
 ```
@@ -158,6 +166,7 @@ android/            Android app (Kotlin): upload, playback, metronome, click-tra
 backend/            Spring Boot API, recognition worker, SQL schema
 backend/web/        React admin console (built into backend/src/main/resources/static/console)
 recognition/        Flask recognition server: detectors, OCR, page straightening
+demo/               Web demo (Gradio): recognition and click track in the browser
 deployment/local/   One-command local setup (Docker Compose for MariaDB, Redis, Nginx)
 tools/benchmark/    Synthetic score generator and end-to-end evaluation
 tools/training/     Training-data generator and training script for JP
