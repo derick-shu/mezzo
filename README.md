@@ -142,7 +142,7 @@ docs/               Images for this README and evaluation details
 
 ## Credits
 
-Mezzo is Derick Shu's project. Derick trained the detection models and wrote the backend's BPM logic.
+Mezzo is designed and owned by Derick Shu, including the detection models and the BPM and click-track logic.
 
 Training data: [AudioLabs v2](https://github.com/apacha/OMR-Datasets) measure annotations and [MUSCIMA++](https://ufal.mff.cuni.cz/muscima) (CC BY-NC-SA 4.0). Built with [Ultralytics YOLOv8](https://github.com/ultralytics/ultralytics), [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) and, for the benchmark, [Verovio](https://www.verovio.org).
 
