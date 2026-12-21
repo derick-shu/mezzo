@@ -25,7 +25,7 @@ For each page, the recognition server:
 
 1. **Straightens the page.** It finds the skew angle and rotates the page. For single-staff parts it also crops to the music.
 2. **Finds the measures.** For piano and other grand-staff scores, **SegDet** detects system measures (one box spans every staff in the system). For single-staff parts it uses **DxpDet**, a single-staff measure detector. Boxes are grouped into lines and read left to right.
-3. **Reads time signatures.** **JP** looks for a time-signature glyph in each measure. It knows 10 meters: 2/2, 3/2, 3/4, 4/4, 6/4, 3/8, 6/8, 8/8, 9/8 and 12/8.
+3. **Reads time signatures.** **JP** looks for a time-signature glyph in each measure. It knows 15: 2/2, 3/2, 2/4, 3/4, 4/4, 5/4, 6/4, 3/8, 6/8, 7/8, 8/8, 9/8, 12/8, common time (C, clicked as 4/4) and cut time (¢, clicked as 2/2). A new time signature printed as a warning at the end of a line only takes effect on the next line.
 4. **Reads the tempo.** PaddleOCR (PP-OCRv4) reads the text in the top half of the page. A tempo word (Andante, Allegro, …) or a metronome mark such as "♩ = 120" sets the BPM. Numbers outside 10–300 are ignored.
 
 The backend turns that into the click track. A time signature stays in effect until the next one (4/4 if none is printed). The BPM comes from the metronome mark if there is one, otherwise from the lower end of the tempo word's range (60 if neither is printed). It carries over to the next pages. Runs of identical measures are merged into loops, and every measure can be edited in the app.
@@ -40,40 +40,67 @@ All three detectors are Ultralytics YOLOv8 models, trained by Derick and exporte
 |---|---|---|---|---|---|---|---|---|
 | **SegDet** | system measures, stave measures, staves | YOLOv8s, 960 px | ~800 typeset pages ([AudioLabs v2](https://github.com/apacha/OMR-Datasets)) | 97 (best at 67) | 0.990 | 0.998 | 0.995 | 0.891 |
 | **DxpDet** | measures on single-staff pages | YOLOv8n, 960 px | ~140 handwritten pages ([MUSCIMA++](https://ufal.mff.cuni.cz/muscima)) | 69 | 0.998 | 0.999 | 0.995 | 0.751 |
-| **JP** | time signatures, 10 classes | YOLOv8s, 320 px | ~570 measure crops | 94 | 0.994 | 1.000 | 0.995 | 0.995 |
+| **JP** | time signatures, 15 classes | YOLOv8s, 320 px | ~570 measure crops, then ~30,000 generated ones ([`tools/training`](tools/training)) | 94, then 22 | 0.997 | 0.998 | 0.999 | 0.972 |
 | PP-OCRv4 | text (tempo words, metronome marks) | det + rec + cls, ONNX | pretrained by PaddleOCR | – | – | – | – | – |
 
-![Validation mAP50-95 per training epoch for the three detectors](docs/training_curves.png)
+![Validation mAP50-95 per training epoch: SegDet reaches 0.891, the retrained JP 0.972 and DxpDet 0.751](docs/training_curves.png)
 
-Validation scores this high mostly show that the validation pages look like the training pages. JP's near-perfect score especially looks like overlap between its training and validation crops. That is why the whole pipeline is also tested end to end, including on generated pages it cannot have seen.
+Validation scores this high mostly show that the validation pages look like the training pages. JP's validation crops, for example, are generated the same way as its training crops. That is why the whole pipeline is also tested end to end, including on generated pages it cannot have seen.
 
 ## Evaluation
 
 Two test sets, both checked against the click track the app would actually play:
 
-- **Real scores:** 18 scanned pages, checked by hand against the printed measure numbers.
+- **Real scores:** 18 scanned and photographed pages, checked by hand against the printed measure numbers and time signatures.
 - **Synthetic scores:** 30 generated pieces (40 pages: 28 grand staff, 12 single staff), each as a clean scan and as a simulated phone photo (perspective, uneven light, blur, JPEG). The generator writes the exact answer for every measure. Run it yourself with [`tools/benchmark`](tools/benchmark).
 
 | | Real pages | Synthetic scans | Synthetic phone photos |
 |---|---|---|---|
 | Pages with every measure found | **18 / 18** | **97.5%** (39/40) | **85%** (34/40) |
 | … grand staff / single staff | – | 100% / 92% | 96% / 58% |
-| First time signature right | **8 / 8** | 43% (13/30) | 47% (14/30) |
-| Tempo word read | – | 100% (26/26) | 96% (25/26) |
-| Metronome mark read (♩ = N) | – | 75% (21/28) | 86% (24/28) |
+| First time signature right | **9 / 9** | **100%** (30/30) | **100%** (30/30) |
+| Every measure's meter right (average per page) | – | 98% | 97% |
+| Tempo word read | – | 96% (25/26) | 100% (26/26) |
+| Metronome mark read (♩ = N) | – | 89% (25/28) | 96% (27/28) |
 | BPM invented where none is printed | – | 0 of 12 pages | 0 of 12 pages |
-| Time per page (2 CPU cores, no GPU) | 1.7 s | 1.7 s | 1.7 s |
+| Time per page (Apple M5, CPU only) | 1.0 s | 0.9 s | 0.9 s |
 
-JP reads common meters reliably: every 4/4, 3/4, 3/8 and 6/8 on the synthetic pages (24/24), and all 8 on the real pages, with 1 false time signature in 235 measures. It gets only 3 of 36 2/2, 3/2, 9/8 and 6/4 signatures, which the synthetic set deliberately over-represents. Details are in [docs/EVALUATION.md](docs/EVALUATION.md).
+JP was retrained in December 2026. Before that, it read 27 of the 60 first time signatures on the synthetic pages, and only 3 of the 36 in 2/2, 3/2, 9/8 and 6/4. It now reads all 60. The synthetic pages are drawn by the same engraving software as its new training data (different music, same symbols), so two harder checks matter more:
+
+- **Real pages:** 13 of all 15 printed time signatures are right, up from 10, with no false ones in 451 measures.
+- **A digit style it never trained on:** 1,239 of 1,241 generated measures are right.
+
+Details are in [docs/EVALUATION.md](docs/EVALUATION.md).
 
 ## Known limitations and roadmap
 
-- **Time signatures.** JP misses many 2/2, 3/2, 9/8 and 6/4 signatures. It has no class for 2/4, 5/4, 7/8, or the C and ¢ symbols (C still clicks correctly because 4/4 is the default). Next step: retrain it on rendered scores with balanced meters, which `tools/benchmark/generate.py` can produce with exact labels.
+- **Time signatures.** JP has no class for rarer meters such as 13/16 or 5/8, so it misses them or reads the closest one it knows. A digit cut off at the edge of a measure box can also be misread (a 3/8 as 8/8). Most of its training data is generated, so more real scans would help.
 - **Single-staff phone photos.** Only 58% of these pages get every measure. DxpDet was trained on 140 handwritten pages, so more printed single-staff training data should help.
 - **Repeats are not read.** Repeat signs, first/second endings and D.C./D.S. are not detected, so the click track plays the page once as written. Pickup measures count as full measures.
 - **Tempo.** Only the first tempo marking on a page is used. Changes like rit. or a new tempo in the middle of a page are not followed, and the note value in a metronome mark (♩ or ♩.) is not read.
 - **Timing.** Clicks are scheduled against absolute times so they don't drift. They are not sample-accurate audio scheduling.
 - **Deployment.** The app talks plain HTTP to a server on your own network. A public deployment needs HTTPS.
+
+## Development history
+
+**Why Mezzo exists.** As a percussionist, I wanted a metronome that follows the piece, not just a fixed tempo. Mezzo grew out of an earlier assistive smart-glasses prototype and reuses its computer-vision work. It became its own project when I realized that existing sheet-music recognition was far too slow for live use, and too inaccurate to trust.
+
+**Off-the-shelf OMR wasn't enough.** I first tested PlayScore. It didn't transcribe a single time signature correctly in my tests, and it was slow because it reads every note and rhythm. A metronome only needs the bars, the meter and the tempo. An open-source full OMR model I ran locally had the same problem: it was slow because it processed everything.
+
+**So I trained my own detectors.** Rather than read the whole score, Mezzo uses three small YOLOv8 models (PyTorch): one for measures across a full system, one for single-staff measures, and one for time signatures. I picked YOLOv8 for its speed and its large ecosystem; YOLOv12 was too slow for my target. Training data came mostly from labeled datasets (MUSCIMA++, AudioLabs v2), and I annotated the rest myself. In my timing tests, this was about 70% faster than full OMR, and bug fixes along the way brought big further gains.
+
+**Designed around how musicians actually play.** Drum parts are single-line, so a single-staff detector works there, but marimba and piano need the grand staff. That's why Mezzo has both modes. Tap tempo is there because it's what I've always reached for on a metronome.
+
+**The hard parts.**
+- **Staff detection** was a huge issue early on: grand staffs were read as single staffs, and lines of music went missing.
+- **Turning tempo into clicks:** mapping tempo words to BPM ranges, and handling how time signatures change the beat.
+- **Real phone photos:** I added preprocessing that corrects page orientation before detection.
+
+The biggest decision was training dedicated models at all, because existing ones were far more complex than this problem needs.
+
+**Deployment.** The Android app and backend ran on AWS from about late 2025 to February 2026, with a small group of testers.
+
+**December 2026.** I moved the project to GitHub and built a synthetic benchmark with exact ground truth, which helped find and fix a detector-routing bug (exact measure counts are now 97.5% on scans). I then retrained the time-signature model on generated data: it now reads all 60 first time signatures in the benchmark, up from 27, and 13 of 15 on real pages, up from 10.
 
 ## Run it locally
 
@@ -110,7 +137,7 @@ cd recognition && ../.venv/bin/python MainServer.py            # serves on 127.0
 ## Tests
 
 ```bash
-.venv/bin/pip install pytest && (cd recognition && ../.venv/bin/python -m pytest tests)   # recognition, 15 tests
+.venv/bin/pip install pytest && (cd recognition && ../.venv/bin/python -m pytest tests)   # recognition, 16 tests
 (cd backend && ./mvnw test -Dtest='MusicAccessTest,FileNamesTest')                         # backend unit tests
 (cd backend/web && npm ci && npm test)                                                    # admin console
 ```
@@ -133,6 +160,7 @@ backend/web/        React admin console (built into backend/src/main/resources/s
 recognition/        Flask recognition server: detectors, OCR, page straightening
 deployment/local/   One-command local setup (Docker Compose for MariaDB, Redis, Nginx)
 tools/benchmark/    Synthetic score generator and end-to-end evaluation
+tools/training/     Training-data generator and training script for JP
 docs/               Images for this README and evaluation details
 ```
 
