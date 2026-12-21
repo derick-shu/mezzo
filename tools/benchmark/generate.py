@@ -11,6 +11,8 @@ the time signature in effect for every measure, the tempo word and metronome BPM
 import json, math, os, random, re, sys
 import cairosvg, cv2, numpy as np, verovio
 
+from mac_fonts import load_music_fonts_on_mac
+
 import argparse
 ap = argparse.ArgumentParser(description=__doc__)
 ap.add_argument('--out', default='bench_data', help='output folder')
@@ -20,8 +22,8 @@ args = ap.parse_args()
 OUT, N_PIECES, SEED = args.out, args.pieces, args.seed
 random.seed(SEED); np.random.seed(SEED)
 
-IN_VOCAB = ['3/4', '4/4', '6/8', '2/2', '3/8', '12/8', '9/8', '3/2', '6/4']  # JP.onnx classes (8/8 is rare in print)
-OUT_VOCAB = ['2/4', 'C', 'C|', '5/4', '7/8']                                  # common meters JP has no class for
+IN_VOCAB = ['3/4', '4/4', '6/8', '2/2', '3/8', '12/8', '9/8', '3/2', '6/4']  # used in every piece (8/8 is rare in print)
+OUT_VOCAB = ['2/4', 'C', 'C|', '5/4', '7/8']                                  # mixed into 1 piece in 4
 TEMPO_WORDS = ['Allegro', 'Andante', 'Adagio', 'Moderato', 'Presto', 'Allegretto', 'Largo', 'Vivace', 'Lento', 'Andantino']
 TYPES = {1: ('16th', 0), 2: ('eighth', 0), 3: ('eighth', 1), 4: ('quarter', 0), 6: ('quarter', 1),
          8: ('half', 0), 12: ('half', 1), 16: ('whole', 0)}
@@ -157,6 +159,7 @@ def photo(img, rng):
 
 
 def main():
+    load_music_fonts_on_mac()
     os.makedirs(OUT, exist_ok=True)
     tk = verovio.toolkit()
     rng = np.random.default_rng(SEED)

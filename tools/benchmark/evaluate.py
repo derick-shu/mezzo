@@ -19,7 +19,6 @@ import cv2
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 NORM = {'C': '4/4', 'C|': '2/2'}                      # common time and cut time click like 4/4 and 2/2
-OUT_OF_VOCAB = {'2/4', 'C', 'C|', '5/4', '7/8'}       # meters the time-signature model has no class for
 
 def load_pipeline():
     os.chdir(os.path.join(ROOT, 'recognition'))  # models load from relative paths
@@ -63,7 +62,7 @@ def summarize(recs):
             continue
         seq = sum(r['meter_accuracy'] for r in rs) / len(rs)
         print(f"  {name:13s} measure count exact {pct(rs, 'count_ok'):16s} meters right per measure {100 * seq:5.1f}%  "
-              f"first time signature {pct(rs, 'first_ok'):14s} (meters the model knows {pct(rs, 'first_known_ok')}) tempo word {pct(rs, 'tempo_ok'):14s} metronome mark {pct(rs, 'bpm_ok'):14s} "
+              f"first time signature {pct(rs, 'first_ok'):14s} tempo word {pct(rs, 'tempo_ok'):14s} metronome mark {pct(rs, 'bpm_ok'):14s} "
               f"BPM read where none is printed: {sum(r['invented_bpm'] for r in rs)}")
 
 
@@ -71,11 +70,16 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--data', default='bench_data', help='folder made by generate.py')
     ap.add_argument('--variants', default='scan,photo')
+    ap.add_argument('--jp', help='time-signature model to use instead of recognition/model/JP.onnx, to compare versions')
     ap.add_argument('--save', help='write per-page results to this JSON file')
     args = ap.parse_args()
     data = os.path.abspath(args.data)
+    jp = os.path.abspath(args.jp) if args.jp else None
+    save = os.path.abspath(args.save) if args.save else None
     manifest = json.load(open(os.path.join(data, 'manifest.json')))
     jt = load_pipeline()
+    if jp:
+        jt.JPDet.LoadModel(jp)
     pieces = {}
     for m in manifest:
         pieces.setdefault(m['piece'], []).append(m)
@@ -100,15 +104,14 @@ def main():
                     grand=m['grand'], count_ok=len(meters) == len(gt),
                     meter_accuracy=max(0.0, 1 - edit_distance(meters, gt) / max(1, len(gt))),
                     first_ok=(meters[:1] == gt[:1]) if first_page else None,
-                    first_known_ok=(meters[:1] == gt[:1]) if first_page and m['meters'][0] not in OUT_OF_VOCAB else None,
                     tempo_ok=(tempo == (m['word'] or '').lower()) if first_page and m['word'] else None,
                     bpm_ok=(bpm == m['bpm']) if first_page and m['bpm'] else None,
                     invented_bpm=bool(bpm) and not (first_page and m['bpm'])))
         print(f"== {variant} ({len(recs)} pages, {sum(times) / len(times):.2f} s per page)")
         summarize(recs)
         saved[variant] = recs
-    if args.save:
-        json.dump(saved, open(args.save, 'w'), indent=1)
+    if save:
+        json.dump(saved, open(save, 'w'), indent=1)
 
 
 if __name__ == '__main__':

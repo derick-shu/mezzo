@@ -101,6 +101,15 @@ class RunJPTest(unittest.TestCase):
         self.assertEqual({1: {1: '4-4', 2: '4-4'}, 2: {1: '', 2: '4-4'}}, result)
 
 
+    def test_warning_at_the_end_of_a_line_is_not_this_measures_meter(self):
+        p = MainServer.ImgProcess.__new__(MainServer.ImgProcess)
+        p.cname = {0: '3-4', 4: '6-8'}
+        warning, own = [90, 0, 98, 40, 4, 0.99], [5, 0, 13, 40, 0, 0.8]
+        self.assertEqual("", p.PickMeter([warning], 100))
+        self.assertEqual("3-4", p.PickMeter([warning, own], 100))
+        self.assertEqual("", p.PickMeter([], 100))
+
+
 class RoutesTest(unittest.TestCase):
     def setUp(self):
         class FakeJT:

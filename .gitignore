@@ -18,6 +18,7 @@ mezzo-private/
 # ---- Logs and runtime data ----
 *.log
 data/
+runs/
 .runtime/
 
 # ---- Python ----

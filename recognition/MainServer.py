@@ -27,6 +27,9 @@ TEMPO_RE = re.compile('|'.join('(?<!en)grave' if w == 'grave' else w for w in TE
 # A metronome mark is read by OCR as "= 132", "J=132", "|132" or "：132".
 BPM_RE = re.compile(r'(?:=|\||:|：)\s*(\d{2,3})\b')
 
+# A time signature centered further right than this share of its measure is a warning for the next line.
+WARNING_ZONE = 0.66
+
 SINGLE_STAFF = {'0', 'single', 'single-staff score'}
 GRAND_STAFF = {'1', 'dual', 'dual-staff score', 'grand'}
 
@@ -55,7 +58,10 @@ class ImgProcess(object):
         self.JPDet.T = 0.5
         self.DxpDet.T = 0.5
         self.imgname = ""
-        self.cname = {0: '3-4', 1: '9-8', 2: '4-4', 3: '12-8', 4: '6-8', 5: '3-2', 6: '3-8', 7: '2-2', 8: '6-4', 9: '8-8'}
+        # Class number -> meter sent to the backend. Common time (C) clicks as 4/4 and cut time as 2/2.
+        # Must match CLASSES in tools/training/make_meter_crops.py.
+        self.cname = {0: '3-4', 1: '9-8', 2: '4-4', 3: '12-8', 4: '6-8', 5: '3-2', 6: '3-8', 7: '2-2', 8: '6-4', 9: '8-8',
+                      10: '2-4', 11: '5-4', 12: '7-8', 13: '4-4', 14: '2-2'}
         # Default for callers that still use /SetModel; /RunImage can pass "Model" per request instead.
         self.single_staff = False
 
@@ -99,6 +105,17 @@ class ImgProcess(object):
                 break
         return tempo, bpm
 
+    def PickMeter(self, Res, width):
+        """The most certain time signature that belongs to this measure, or "" if there is none.
+
+        When the meter changes at a line break, scores print the new time signature twice: as a warning at
+        the far right of the last measure, and again on the next line. The warning must not count here.
+        """
+        for x1, y1, x2, y2, id, score in Res:  # best first
+            if (x1 + x2) / 2 <= WARNING_ZONE * width:
+                return self.cname[int(id)]
+        return ""
+
     def RunJP(self, Img, RectList):
         """Find the time signature (if any) in every measure. Every measure stays in the result,
         even if its crop is empty or the model fails on it, so the measure count is never cut short."""
@@ -120,8 +137,7 @@ class ImgProcess(object):
                     Log.WriteLog(f"RunJP line {k} measure {m}: {ex}")
                     continue
                 DarwL.append([x1, y1, Res])
-                if len(Res) > 0:
-                    JPL[m] = self.cname[int(Res[0][4])]
+                JPL[m] = self.PickMeter(Res, x2 - x1)
             Result[k] = JPL
         return Result, DarwL
 
