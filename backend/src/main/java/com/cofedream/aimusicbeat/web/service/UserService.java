@@ -148,7 +148,7 @@ public class UserService {
     }
 
     public void collectAdd(Long userId, Long userMusicId) {
-        Assert.isTrue(userMusicRepository.existsByIdAndDeletedFalse(userMusicId), "Music not found");
+        Assert.isTrue(MusicAccess.canView(userMusicRepository.findById(userMusicId).orElse(null), userId), "Music not found");
         Assert.isTrue(!userMusicRepository.existsByIdAndUserId(userMusicId, userId), "Cannot collect own music");
         Assert.isTrue(!userCollectionRepository.existsById(new UserCollectionPrimaryKey(userId, userMusicId)), "Already collected");
         UserCollection entity = new UserCollection();
@@ -168,7 +168,8 @@ public class UserService {
         //
         UserMusic userMusic = userMusicRepository.findById(id)
             .orElseThrow(() -> new IllegalArgumentException("Music not found"));
-        Assert.isTrue(!Boolean.TRUE.equals(userMusic.getDeleted()), "Music not found");
+        // Only public scores (or your own) can be copied
+        Assert.isTrue(MusicAccess.canView(userMusic, userId), "Music not found");
         List<UserMusicBeat> musicBeatList = userMusicBeatRepository.findByMusicId(userMusic.getId());
         // Add
         UserMusic newUserMusic = musicMapstruct.copyToSaveUserMusic(userMusic);

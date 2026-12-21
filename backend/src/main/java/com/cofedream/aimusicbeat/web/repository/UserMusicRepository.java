@@ -8,6 +8,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -70,4 +71,6 @@ public interface UserMusicRepository extends BaseRepository<UserMusic,Long> {
     Page<UserMusic> findByAccessTypeAndStatusAndNameContainingIgnoreCaseAndDeletedFalse(MusicAccessType accessType, UserMusicStatus status, String name, Pageable pageable);
 
     boolean existsByIdAndDeletedFalse(Long id);
+
+    List<UserMusic> findByStatusAndDeletedFalse(UserMusicStatus status);
 }

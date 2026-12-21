@@ -1,7 +1,7 @@
 package com.cofedream.aimusicbeat.web.controller;
 
+import com.cofedream.aimusicbeat.web.utils.FileNames;
 import com.cofedream.aimusicbeat.core.domain.R;
-import com.cofedream.aimusicbeat.core.utils.KeyGenerator;
 import com.cofedream.aimusicbeat.web.properties.ProjectProperties;
 import com.cofedream.aimusicbeat.web.vo.FileUploadVO;
 import lombok.RequiredArgsConstructor;
@@ -47,7 +47,10 @@ public class UploadController {
             List<FileUploadVO> voList = new ArrayList<>();
             for (int i = 0; i < files.size(); i++) {
                 MultipartFile file = files.get(i);
-                String extension = FilenameUtils.getExtension(file.getOriginalFilename());
+                String extension = FileNames.imageExtension(FilenameUtils.getExtension(file.getOriginalFilename()));
+                if (extension == null) {
+                    return R.fail("Only JPG, PNG or WEBP images can be uploaded");
+                }
                 File newFile = new File(filePath + "/" + extension, genId() + "_page_" + (i + 1) + "." + extension);
                 FileUtils.copyToFile(file.getInputStream(), newFile);
                 // Upload and return the new file name
@@ -110,8 +113,8 @@ public class UploadController {
         return R.ok(voList);
     }
 
-    private static Long genId() {
-        return KeyGenerator.generateLong(FileUploadVO.class);
+    private static String genId() {
+        return FileNames.newId();
     }
 
 }

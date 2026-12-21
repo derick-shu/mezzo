@@ -1,6 +1,6 @@
 package com.cofedream.aimusicbeat.web.service;
 
-import com.cofedream.aimusicbeat.core.utils.KeyGenerator;
+import com.cofedream.aimusicbeat.web.utils.FileNames;
 import com.cofedream.aimusicbeat.task.constants.ChannelName;
 import com.cofedream.aimusicbeat.web.domain.AppUser;
 import com.cofedream.aimusicbeat.web.domain.UserMusic;
@@ -12,7 +12,6 @@ import com.cofedream.aimusicbeat.web.properties.ProjectProperties;
 import com.cofedream.aimusicbeat.web.repository.AppUserRepository;
 import com.cofedream.aimusicbeat.web.repository.UserMusicBeatRepository;
 import com.cofedream.aimusicbeat.web.repository.UserMusicRepository;
-import com.cofedream.aimusicbeat.web.vo.FileUploadVO;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.pdfbox.Loader;
@@ -94,7 +93,7 @@ public class AdminConsoleService {
         String pdfPath = null;
         if (pdf != null && !pdf.isEmpty()) {
             Path pdfDir = root.resolve("pdf"); Files.createDirectories(pdfDir);
-            Path original = pdfDir.resolve(KeyGenerator.generateLong(FileUploadVO.class) + ".pdf");
+            Path original = pdfDir.resolve(FileNames.newId() + ".pdf");
             pdf.transferTo(original);
             try (var input = Files.newInputStream(original)) { byte[] signature = input.readNBytes(5); if (!new String(signature, java.nio.charset.StandardCharsets.US_ASCII).equals("%PDF-")) throw new IllegalArgumentException("Invalid PDF file"); }
             pdfPath = "/pdf/" + original.getFileName();
@@ -103,7 +102,7 @@ public class AdminConsoleService {
                 PDFRenderer renderer = new PDFRenderer(doc);
                 Path jpg = root.resolve("jpg"); Files.createDirectories(jpg);
                 for (int i=0; i<doc.getNumberOfPages(); i++) {
-                    Path image = jpg.resolve(KeyGenerator.generateLong(FileUploadVO.class) + "_page_" + (i+1) + ".jpg");
+                    Path image = jpg.resolve(FileNames.newId() + "_page_" + (i+1) + ".jpg");
                     ImageIO.write(renderer.renderImageWithDPI(i, 150), "jpg", image.toFile()); pagePaths.add("/jpg/" + image.getFileName());
                 }
             }
@@ -116,7 +115,7 @@ public class AdminConsoleService {
                 String contentType = file.getContentType();
                 if (contentType == null || !contentType.toLowerCase().startsWith("image/")) throw new IllegalArgumentException("Invalid image content");
                 Path dir = root.resolve(ext); Files.createDirectories(dir);
-                Path target = dir.resolve(KeyGenerator.generateLong(FileUploadVO.class) + "_page_" + (pagePaths.size()+1) + "." + ext);
+                Path target = dir.resolve(FileNames.newId() + "_page_" + (pagePaths.size()+1) + "." + ext);
                 file.transferTo(target); pagePaths.add("/" + ext + "/" + target.getFileName());
             }
         }

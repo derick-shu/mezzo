@@ -113,7 +113,7 @@ public class SecurityAuthAutoConfiguration {
                     .requestMatchers("/error").permitAll()
                     .requestMatchers("/actuator/**").permitAll()
                     .requestMatchers("/admin/**", "/console/**").permitAll()
-                    .requestMatchers(HttpMethod.GET, "/download/**", "/", "/profile/*").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/download/**", "/static/**", "/", "/profile/*").permitAll()
                     // All other requests require authentication
                     .anyRequest().authenticated();
             })

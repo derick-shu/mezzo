@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.client.RestTemplate;
 
@@ -23,6 +24,7 @@ public class ImageRecognitionUtilsTest {
     private static final RestTemplate restTemplate = new RestTemplate();
 
     @Test
+    @Disabled("Manual check: needs a running recognition server and a local score image")
     void test1() throws IOException {
         String fileUrl = "../recognition/samples/grand-staff-piano.png";
         // BufferedImage read = ImageIO.read(new File(fileUrl));

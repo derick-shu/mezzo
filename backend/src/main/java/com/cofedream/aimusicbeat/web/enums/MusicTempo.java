@@ -30,7 +30,7 @@ public enum MusicTempo {
     LENTO("lento", 41, 45),
     LARGO("largo", 46, 50),
     LARGHISSIMO("larghissimo", 10, 19),
-    MARCIA("lmarcia", 84, 85);  // Assume "lmarcia" means march tempo
+    MARCIA("marcia", 84, 85);  // "Tempo di marcia" (march tempo)
 
     // Getter methods
     @JsonValue

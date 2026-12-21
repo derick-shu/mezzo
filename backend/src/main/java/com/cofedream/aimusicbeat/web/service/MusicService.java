@@ -17,6 +17,7 @@ import com.cofedream.aimusicbeat.web.repository.AppUserRepository;
 import com.cofedream.aimusicbeat.web.repository.UserCollectionRepository;
 import com.cofedream.aimusicbeat.web.repository.UserMusicBeatRepository;
 import com.cofedream.aimusicbeat.web.repository.UserMusicRepository;
+import com.cofedream.aimusicbeat.web.utils.FileNames;
 import com.cofedream.aimusicbeat.web.vo.MusicPageVO;
 import com.cofedream.aimusicbeat.web.vo.UserMusicBeatPageVO;
 import com.cofedream.aimusicbeat.web.vo.UserMusicBeatVO;
@@ -58,7 +59,9 @@ public class MusicService {
     @Transactional(rollbackFor = Exception.class)
     public Long add(MusicAddDTO dto) {
         Long userId = SecurityUtils.getUserId();
-        //
+        // Pages must be paths returned by the upload endpoints; the recognition worker reads them from disk
+        Assert.isTrue(dto.getPageList() != null && !dto.getPageList().isEmpty(), "No pages uploaded");
+        Assert.isTrue(dto.getPageList().stream().allMatch(FileNames::isPagePath), "Invalid page path");
         UserMusic userMusic = new UserMusic();
         userMusic.setUserId(userId);
         userMusic.setName(dto.getName());
@@ -150,7 +153,8 @@ public class MusicService {
     public UserMusicVO selectById(Long id) {
         UserMusic userMusic = userMusicRepository.findById(id)
             .orElseThrow(() -> new IllegalArgumentException("Music not found"));
-        if (Boolean.TRUE.equals(userMusic.getDeleted())) throw new IllegalArgumentException("Music not found");
+        // Private scores are visible only to their owner (same message, so IDs can't be probed)
+        if (!MusicAccess.canView(userMusic, SecurityUtils.getUserId())) throw new IllegalArgumentException("Music not found");
         List<UserMusicBeat> musicBeatList = userMusicBeatRepository.findByMusicId(id);
         UserMusicVO vo = musicMapstruct.toUserMusicVO(userMusic);
         // Set beats

@@ -1,15 +1,16 @@
 package com.cofedream.aimusicbeat.task.consumer;
 
 import com.cofedream.aimusicbeat.core.utils.JsonUtils;
-import com.cofedream.aimusicbeat.core.utils.KeyGenerator;
+import com.cofedream.aimusicbeat.web.domain.UserMusic;
 import com.cofedream.aimusicbeat.web.domain.UserMusicBeat;
 import com.cofedream.aimusicbeat.web.enums.MusicTempo;
+import com.cofedream.aimusicbeat.web.enums.MusicType;
 import com.cofedream.aimusicbeat.web.enums.UserMusicStatus;
 import com.cofedream.aimusicbeat.web.properties.ProjectProperties;
 import com.cofedream.aimusicbeat.web.repository.UserMusicBeatRepository;
 import com.cofedream.aimusicbeat.web.repository.UserMusicRepository;
+import com.cofedream.aimusicbeat.web.utils.FileNames;
 import com.cofedream.aimusicbeat.web.utils.ImageUtils;
-import com.cofedream.aimusicbeat.web.vo.FileUploadVO;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.annotation.PreDestroy;
 import lombok.Data;
@@ -18,6 +19,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
@@ -43,8 +46,6 @@ public class ImageRecognitionConsumer {
     @Value("${imageRec.serverUrl}")
     private String recServerUrl;
 
-    // private static final String RUN_IMAGE = "http://127.0.0.1:6000/RunImage";
-    // private static final String RUN_IMAGE = "http://127.0.0.1:6000/RunImage";
 
     private static final RestTemplate restTemplate = new RestTemplate();
 
@@ -90,6 +91,20 @@ public class ImageRecognitionConsumer {
         }
     }
 
+    /**
+     * Redis Pub/Sub only delivers to listeners that are connected at that moment, so a score whose
+     * message was missed (backend restarted mid-job, Redis hiccup) would stay "parsing" forever.
+     * On startup, queue every score that is still parsing.
+     */
+    @EventListener(ApplicationReadyEvent.class)
+    public void requeueUnfinished() {
+        List<UserMusic> stuck = userMusicRepository.findByStatusAndDeletedFalse(UserMusicStatus.PARSING);
+        if (!stuck.isEmpty()) {
+            log.info("Re-queueing {} scores still in PARSING state", stuck.size());
+            stuck.forEach(music -> handleMessage(String.valueOf(music.getId())));
+        }
+    }
+
     public void handleMessage(String message) {
         // Submit task to thread pool (non-blocking)
         threadPool.submit(() -> processMessage(message));
@@ -126,18 +141,16 @@ public class ImageRecognitionConsumer {
                     log.info("parse music {} page {}", musicId, pagePath);
                     String fileFullPath = filePath + pagePath;
                     int page = i + 1;
-                    File newFile = new File(filePath + "/jpg", KeyGenerator.generateLong(FileUploadVO.class) + "_parsed_page_" + page + ".jpg");
+                    File newFile = new File(filePath + "/jpg", FileNames.newId() + "_parsed_page_" + page + ".jpg");
                     try {
                         String base64Image = ImageUtils.toBase64Image(fileFullPath);
-                        // Set model
-                        Map<String, Object> setModelData = new HashMap<>();
-                        setModelData.put("Model", userMusic.getType().getCode().equals(2) ? "1" : "0");
-                        String setModelDataResp = restTemplate.postForObject(recServerUrl + "/SetModel", setModelData, String.class);
-                        log.info("Set model result: {}", setModelDataResp);
-                        // Execute parsing
+                        // Execute parsing. The model is chosen per request: "dual" = grand staff (measures
+                        // across the whole system), "single" = one staff per line. A missing type means single,
+                        // the database default.
                         Map<String, Object> runImageData = new HashMap<>();
                         runImageData.put("page", page);
                         runImageData.put("Image", base64Image);
+                        runImageData.put("Model", MusicType.DUAL.equals(userMusic.getType()) ? "dual" : "single");
                         String s = restTemplate.postForObject(recServerUrl + "/RunImage", runImageData, String.class);
                         // log.info("resp: {}", s);
                         Res object = JsonUtils.toObject(s, Res.class);
