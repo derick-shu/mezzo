@@ -1,24 +1,27 @@
 package com.customizebeat.app.utils
 
-import android.content.Context
-import android.os.Build
-import android.os.Environment
-import java.io.File
+import com.blankj.utilcode.util.SPUtils
 import java.util.UUID
 
 object DeviceIdGenerator {
 
-    fun generatePersistentId(): String {
-        val hardwareInfo = listOf(
-            Build.BOARD,
-            Build.BRAND,
-            Build.DEVICE,
-            Build.HARDWARE,
-            Build.MANUFACTURER,
-            Build.MODEL,
-            Build.PRODUCT
-        ).joinToString(":")
+    private const val KEY = "deviceSecret"
 
-        return UUID.nameUUIDFromBytes(hardwareInfo.toByteArray()).toString()
+    /**
+     * The account's login credential: a random UUID created on first launch and kept in app storage.
+     *
+     * The old version hashed the phone's model fields, so every phone of the same model shared one
+     * account and anyone could compute another user's ID. Trade-off of the random ID: uninstalling
+     * the app starts a new account.
+     */
+    fun generatePersistentId(): String {
+        val sp = SPUtils.getInstance()
+        val saved = sp.getString(KEY, "")
+        if (!saved.isNullOrEmpty()) {
+            return saved
+        }
+        val id = UUID.randomUUID().toString()
+        sp.put(KEY, id, true) // commit now, so a crash can't lose the account
+        return id
     }
 }

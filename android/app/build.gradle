@@ -3,7 +3,9 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
-def apiBaseUrl = project.findProperty('apiBaseUrl') ?: 'http://10.0.2.2:8080/api/'
+// Default: the backend from deployment/local/setup.sh, seen from the Android emulator. For a phone,
+// pass -PapiBaseUrl=http://<your computer's LAN IP>:18080/api/
+def apiBaseUrl = project.findProperty('apiBaseUrl') ?: 'http://10.0.2.2:18080/api/'
 def staticBaseUrl = project.findProperty('staticBaseUrl') ?: apiBaseUrl.replaceFirst('/api/?$', '/api/static/')
 def releaseStorePath = project.findProperty('wuxianpu.release.storeFile')
 def releaseStorePasswordValue = project.findProperty('wuxianpu.release.storePassword')

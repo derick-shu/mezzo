@@ -5,6 +5,7 @@ import android.media.AudioAttributes
 import android.media.SoundPool
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -58,6 +59,7 @@ class BeatDetailActivity : BaseActivity<ActivityBeatDeatilBinding, MajorBeatView
     private var baseNoteNum: Int = 4
     private var playNum: Int = 0
     private var playAllNum: Int = 0
+    private var nextTickAt = 0L // uptime (ms) of the next click; 0 = start a new timeline
     private var currentPlayParentIndex: Int = 0
     private var currentPlayChildIndex: Int = 0
     private var fromSource: String = Constant.DETAIL_FROM_MY
@@ -346,6 +348,7 @@ class BeatDetailActivity : BaseActivity<ActivityBeatDeatilBinding, MajorBeatView
                     }
                     isPlaying = true
                     detailPlay.setImageResource(R.mipmap.detail_pause)
+                    nextTickAt = 0L
                     handler.post(runnable)
                     changePlayItemStatus()
                 }
@@ -518,6 +521,7 @@ class BeatDetailActivity : BaseActivity<ActivityBeatDeatilBinding, MajorBeatView
         currentPlayChildIndex = childPosition
         binding.detailPlay.setImageResource(R.mipmap.detail_pause)
         createBeatIndicators(beatPageList[parentPosition].beatList[childPosition])
+        nextTickAt = 0L
         handler.postDelayed(runnable, 500)
         changePlayItemStatus()
     }
@@ -602,9 +606,13 @@ class BeatDetailActivity : BaseActivity<ActivityBeatDeatilBinding, MajorBeatView
                 )
                 updateBeatIndicator()
                 currentRunningBeat += 1
+                // Drift-free: book each click at an absolute time (start + n x interval), so small delays don't add up
+                val interval = calculateInterval()
+                val now = SystemClock.uptimeMillis()
+                if (nextTickAt == 0L || now - nextTickAt > interval) nextTickAt = now
+                nextTickAt += interval
                 if (playNum < playAllNum) {
-                    val nextDelay = calculateInterval()
-                    handler.postDelayed(this, nextDelay)
+                    handler.postAtTime(this, nextTickAt)
                     if (playNum % itemBeatNum == 0) {
                         currentRunningBeat = 0
                     }
@@ -618,7 +626,7 @@ class BeatDetailActivity : BaseActivity<ActivityBeatDeatilBinding, MajorBeatView
     }
 
     private fun playNext() {
-        nextHandler.postDelayed({
+        nextHandler.postAtTime({
             currentPlayChildIndex++
             if (currentPlayChildIndex < beatPageList[currentPlayParentIndex].beatList.size) {
                 createBeatIndicators(beatPageList[currentPlayParentIndex].beatList[currentPlayChildIndex])
@@ -642,7 +650,7 @@ class BeatDetailActivity : BaseActivity<ActivityBeatDeatilBinding, MajorBeatView
                     createBeatIndicators(beatPageList[currentPlayParentIndex].beatList[currentPlayChildIndex])
                 }
             }
-        }, calculateInterval())
+        }, nextTickAt) // the next section starts exactly one beat after this section's last click
     }
 
     private fun calculateInterval(): Long {

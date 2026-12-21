@@ -4,6 +4,7 @@ import android.media.AudioAttributes
 import android.media.SoundPool
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.Gravity
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -33,6 +34,7 @@ class MetronomeFragment : BaseFragment<ActivityMetronomeBinding, BaseViewModel>(
     private val tapTimes = LinkedList<Long>()
     private val maxTapSamples = 4
     private var zhongList: MutableList<Int> = mutableListOf()
+    private var nextTickAt = 0L // uptime (ms) of the next click; 0 = start a new timeline
 
     private val runnable = object : Runnable {
         override fun run() {
@@ -47,8 +49,12 @@ class MetronomeFragment : BaseFragment<ActivityMetronomeBinding, BaseViewModel>(
                     1f
                 )
                 updateBeatIndicator()
-                val nextDelay = calculateInterval()
-                handler.postDelayed(this, nextDelay)
+                // Drift-free: book each click at an absolute time (start + n x interval), so small delays don't add up
+                val interval = calculateInterval()
+                val now = SystemClock.uptimeMillis()
+                if (nextTickAt == 0L || now - nextTickAt > interval) nextTickAt = now
+                nextTickAt += interval
+                handler.postAtTime(this, nextTickAt)
                 binding.playNumTv.text = hasPlayNum.toString()
                 getLoopNum()
             }
@@ -150,7 +156,7 @@ class MetronomeFragment : BaseFragment<ActivityMetronomeBinding, BaseViewModel>(
             bpmFive.setOnClickListener {
                 bpmNum += 5
                 if (bpmNum >= 300) {
-                    bpmNum = 10
+                    bpmNum = 300
                 }
                 setProgressBar()
             }
@@ -174,6 +180,7 @@ class MetronomeFragment : BaseFragment<ActivityMetronomeBinding, BaseViewModel>(
                 if (!isPlaying) {
                     isPlaying = true
                     pauseOrResume.setImageResource(R.mipmap.pause)
+                    nextTickAt = 0L
                     handler.post(runnable)
                     timeHandler.post(timeRunnable)
                     starAndStopImg.setImageResource(R.mipmap.stop)
@@ -200,6 +207,7 @@ class MetronomeFragment : BaseFragment<ActivityMetronomeBinding, BaseViewModel>(
                     starAndStopImg.setImageResource(R.mipmap.start_metro)
                 } else {
                     isPlaying = true
+                    nextTickAt = 0L
                     handler.post(runnable)
                     timeHandler.post(timeRunnable)
                     starAndStopImg.setImageResource(R.mipmap.stop)
