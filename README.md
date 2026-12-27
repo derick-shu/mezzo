@@ -1,6 +1,6 @@
 # Mezzo
 
-Mezzo reads sheet music from a photo or PDF and builds a click track that follows meter and tempo changes. You can also use it as a regular metronome with tap tempo.
+Mezzo reads sheet music from a photo or PDF and builds a click track that follows meter changes. You can also use it as a regular metronome with tap tempo.
 
 - Kotlin Android app for scanning scores, playing clicks, and editing bars
 - Spring Boot backend paired with a React admin page
@@ -29,6 +29,7 @@ For each page, the recognition server runs four steps:
 2. Detect measures and group them into lines from left to right, using SegDet on piano and other grand-staff scores (one box per system across all staves) or DxpDet on single-staff parts.
 3. Run JP inside each measure to look for 15 time signatures: 2/2, 3/2, 2/4, 3/4, 4/4, 5/4, 6/4, 3/8, 6/8, 7/8, 8/8, 9/8, 12/8, common time (C, clicked as 4/4), and cut time (¢, clicked as 2/2). If a new signature shows up as a warning at the end of a line, it kicks in on the next line.
 4. Scan the top half of the page with PaddleOCR (PP-OCRv4) for a tempo word (Andante, Allegro, …) or a metronome mark like "♩ = 120", ignoring numbers outside 10–300.
+
 From there, the backend builds the click track. A time signature holds until the next one (4/4 if none is printed). BPM comes from the metronome mark if present, otherwise the lower end of the tempo word's range (or 60 if neither is printed), and carries onto the following pages. Identical runs of measures get merged into loops, and you can edit any measure in the app.
 
 ![A phone photo of a generated piano score (left) and what the recognizer sees (right): the page straightened, 18 measures boxed in green, the 3/4 time signature, and the tempo word](docs/detection_example.jpg)
@@ -141,8 +142,8 @@ python3 -m venv .venv && .venv/bin/pip install -r recognition/requirements.txt -
 ## Tests
 
 ```bash
-.venv/bin/pip install pytest && (cd recognition && ../.venv/bin/python -m pytest tests)   # recognition, 16 tests
-(cd demo && ../.venv/bin/python -m pytest)                                                # web demo, 6 tests
+.venv/bin/pip install pytest && (cd recognition && ../.venv/bin/python -m pytest tests)   # recognition, 25 tests
+(cd demo && ../.venv/bin/python -m pytest)                                                # web demo, 7 tests
 (cd backend && ./mvnw test -Dtest='MusicAccessTest,FileNamesTest')                         # backend unit tests
 (cd backend/web && npm ci && npm test)                                                    # admin console
 ```
@@ -166,7 +167,7 @@ recognition/        Flask recognition server: detectors, OCR, page straightening
 demo/               Web demo (Gradio): recognition and click track in the browser
 deployment/local/   One-command local setup (Docker Compose for MariaDB, Redis, Nginx)
 tools/benchmark/    Synthetic score generator and end-to-end evaluation
-tools/training/     Training-data generator and training script for JP
+tools/training/     Training-data generators and training scripts
 docs/               Images for this README and evaluation details
 ```
 
