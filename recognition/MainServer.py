@@ -146,8 +146,8 @@ class ImgProcess(object):
         if single_staff is None:
             single_staff = self.single_staff
         tempo, bpm = self.RunOcr(image)
-        # DxpDet needs the cropped page; SegDet does better on the uncropped page (fewer photo crop errors).
-        img = self.Imgool(image, crop=single_staff)
+        # The page is straightened but not cropped: under uneven light the crop can cut off the edge of the music.
+        img = self.Imgool(image, crop=False)
         bimg = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
         if single_staff:
             Res = self.DxpDet.RunTool(bimg)

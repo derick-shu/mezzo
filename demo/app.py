@@ -24,8 +24,8 @@ import click_track
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Next to this file when deployed (see make_space.sh), one folder up in the repo.
 RECOGNITION = next(p for p in (os.path.join(HERE, 'recognition'), os.path.join(HERE, '..', 'recognition')) if os.path.isdir(p))
-MODELS_URL = 'https://github.com/derick-shu/mezzo/releases/download/models-v1/mezzo-models-v1.zip'
-MODELS_SHA256 = 'd43ad4f5b61db248ddfa25966becc79c793687ac03bf2da24b0019fbab27a0cf'
+MODELS_URL = 'https://github.com/derick-shu/mezzo/releases/download/models-v2/mezzo-models-v2.zip'
+MODELS_SHA256 = '06aa5985a4d76e139f40245c9bcb0b1dca93a56fc77950e15777de060ae60560'
 MODELS = ['model/SegDet.onnx', 'model/DxpDet.onnx', 'model/JP.onnx'] + \
          [f'onnxocr/models/ppocrv4/{m}/{m}.onnx' for m in ('det', 'rec', 'cls')]
 

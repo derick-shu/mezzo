@@ -12,7 +12,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 HERE="$ROOT/deployment/local"
 LOGS="$HERE/.runtime/logs"
-MODELS_URL="https://github.com/derick-shu/mezzo/releases/download/models-v1/mezzo-models-v1.zip"
+MODELS_URL="https://github.com/derick-shu/mezzo/releases/download/models-v2/mezzo-models-v2.zip"
 mkdir -p "$LOGS"
 exec > >(tee "$LOGS/setup.log") 2>&1
 
@@ -75,7 +75,7 @@ if [ -n "$missing" ]; then
   echo "Downloading the models from the GitHub release..."
   tmp="$(mktemp -d)"
   curl -fL --progress-bar -o "$tmp/models.zip" "$MODELS_URL" && unzip -oq "$tmp/models.zip" -d "$ROOT" \
-    || fail "Could not get the models. Download mezzo-models-v1.zip from the repo's Releases page and unzip it in $ROOT"
+    || fail "Could not get the models. Download mezzo-models-v2.zip from the repo's Releases page and unzip it in $ROOT"
   rm -rf "$tmp"
 fi
 echo "Models present"
