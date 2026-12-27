@@ -7,7 +7,7 @@ import cv2
 import numpy as np
 
 import MainServer
-from Tool import MultiRest
+from Tool import MultiRest, StaffLines
 
 
 class FakeOCR:
@@ -148,6 +148,39 @@ class MultiRestTest(unittest.TestCase):
 
     def test_a_box_past_the_page_edge_does_not_crash(self):
         self.assertEqual(1, MultiRest.read_bars(self.staff(), (-5, -9, 4, 3)))
+
+
+class DropTextTest(unittest.TestCase):
+    """A page with two measures, a title and a framed label. Boxes as the detector returns them."""
+    MEASURES = [[20, 134, 160, 222, 0, 0.9], [160, 134, 300, 222, 0, 0.8]]
+    TITLE, LABEL = [40, 10, 280, 98, 0, 0.88], [320, 94, 460, 182, 0, 0.7]
+
+    def page(self):
+        img = np.full((260, 480), 255, np.uint8)
+        for k in range(5):
+            cv2.line(img, (20, 160 + 9 * k), (300, 160 + 9 * k), 0, 1)
+        cv2.putText(img, "Connexus", (45, 70), cv2.FONT_HERSHEY_COMPLEX, 1.4, 0, 3, cv2.LINE_AA)
+        cv2.rectangle(img, (330, 120), (450, 156), 0, 1)
+        cv2.putText(img, "Sm. Trgl.", (336, 145), cv2.FONT_HERSHEY_COMPLEX, 0.6, 0, 1, cv2.LINE_AA)
+        return img
+
+    def test_titles_and_framed_labels_are_not_measures(self):
+        self.assertEqual(self.MEASURES, StaffLines.drop_text(self.page(), [self.TITLE, *self.MEASURES]))
+        self.assertEqual(self.MEASURES, StaffLines.drop_text(self.page(), [*self.MEASURES, self.LABEL]))
+
+    def test_a_box_the_detector_is_sure_about_stays(self):
+        sure = [*self.TITLE[:5], 0.96]
+        self.assertEqual([sure, *self.MEASURES], StaffLines.drop_text(self.page(), [sure, *self.MEASURES]))
+
+    def test_a_faint_measure_next_to_another_one_stays(self):
+        img = self.page()
+        img[130:226, 162:300] = 255  # the staff lines of the second measure did not come out
+        self.assertEqual(self.MEASURES, StaffLines.drop_text(img, self.MEASURES))
+
+    def test_nothing_is_removed_when_most_of_the_page_fails(self):
+        blank = np.full((260, 480), 255, np.uint8)
+        self.assertEqual(self.MEASURES, StaffLines.drop_text(blank, self.MEASURES))
+        self.assertEqual([], StaffLines.drop_text(blank, []))
 
 
 class RoutesTest(unittest.TestCase):

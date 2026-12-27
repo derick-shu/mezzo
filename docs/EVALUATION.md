@@ -76,7 +76,7 @@ DxpDet was also retrained in December 2026. The first version learned from ~140 
 | Real printed parts, scans | 3 / 11 | 7 / 11 |
 | Real printed parts, simulated phone photos | 8 / 22 | 10 / 22 |
 
-The real parts are 11 pages of percussion, timpani and viola music, counted by hand (507 measures; a multi-measure rest counts as one). One of them, the viola page, is also in the 18 real pages above. The page counts are now off by 8 measures in total on the scans, down from 40. The simulated photos are the same 11 pages, each distorted twice.
+The real parts are 11 pages of percussion, timpani and viola music, counted by hand (507 measures; a multi-measure rest counts as one). One of them, the viola page, is also in the 18 real pages above. The page counts are now off by 9 measures in total on the scans, down from 40. The simulated photos are the same 11 pages, each distorted twice.
 
 How much to trust these numbers:
 
@@ -84,7 +84,7 @@ How much to trust these numbers:
 - **The real parts guided the training data.** They showed that drum clefs, multi-measure rests and stickings were missing from it. The pages themselves were never trained on.
 - **Handwritten music was not tested again.** The new training pages are all printed, so the new version may be worse at handwriting than the first one.
 
-The remaining mistakes on real parts are mostly framed text boxes read as measures and barlines hidden under thick beams.
+The remaining mistakes on real parts are mostly missed measures, such as where a barline is hidden under thick beams.
 
 ## Other December 2026 fixes
 

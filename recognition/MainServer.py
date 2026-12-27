@@ -16,7 +16,7 @@ from flask import request
 
 from DetTool import YoloCvnn
 from onnxocr import OcrDet
-from Tool import CvTool, Log, MultiRest
+from Tool import CvTool, Log, MultiRest, StaffLines
 
 server = flask.Flask(__name__)
 
@@ -151,7 +151,7 @@ class ImgProcess(object):
         img = self.Imgool(image, crop=False)
         bimg = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
         if single_staff:
-            Res = self.DxpDet.RunTool(bimg)
+            Res = StaffLines.drop_text(img, self.DxpDet.RunTool(bimg))
         else:
             Res = [r for r in self.JTDet.RunTool(bimg) if int(r[4]) == 0]
         RectList = self.SortParagraph(Res)

@@ -1,4 +1,4 @@
-"""Non-destructive environment inventory for humans and Claude Code."""
+"""Non-destructive environment inventory for humans."""
 from pathlib import Path
 import json
 import os
