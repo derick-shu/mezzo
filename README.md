@@ -25,7 +25,7 @@ flowchart LR
 
 For each page, the recognition server runs four steps:
 
-1. Rotate the page based on its skew angle, and crop single-staff parts down to the music.
+1. Rotate the page based on its skew angle.
 2. Detect measures and group them into lines from left to right, using SegDet on piano and other grand-staff scores (one box per system across all staves) or DxpDet on single-staff parts.
 3. Run JP inside each measure to look for 15 time signatures: 2/2, 3/2, 2/4, 3/4, 4/4, 5/4, 6/4, 3/8, 6/8, 7/8, 8/8, 9/8, 12/8, common time (C, clicked as 4/4), and cut time (¢, clicked as 2/2). If a new signature shows up as a warning at the end of a line, it kicks in on the next line.
 4. Scan the top half of the page with PaddleOCR (PP-OCRv4) for a tempo word (Andante, Allegro, …) or a metronome mark like "♩ = 120", ignoring numbers outside 10–300.
@@ -40,11 +40,11 @@ All three detectors are Ultralytics YOLOv8 models, trained and exported to ONNX 
 | Model | Detects | Size, input | Training data | Epochs | Precision | Recall | mAP50 | mAP50-95 |
 |---|---|---|---|---|---|---|---|---|
 | **SegDet** | system measures, stave measures, staves | YOLOv8s, 960 px | ~800 typeset pages ([AudioLabs v2](https://github.com/apacha/OMR-Datasets)) | 97 (best at 67) | 0.990 | 0.998 | 0.995 | 0.891 |
-| **DxpDet** | measures on single-staff pages | YOLOv8n, 960 px | ~140 handwritten pages ([MUSCIMA++](https://ufal.mff.cuni.cz/muscima)) | 69 | 0.998 | 0.999 | 0.995 | 0.751 |
+| **DxpDet** | measures on single-staff pages | YOLOv8n, 960 px | ~140 handwritten pages ([MUSCIMA++](https://ufal.mff.cuni.cz/muscima)), then ~3,000 generated ones | 69, then 12 | 1.000 | 1.000 | 1.000 | 0.994 |
 | **JP** | time signatures, 15 classes | YOLOv8s, 320 px | ~570 measure crops, then ~30,000 generated ones ([`tools/training`](tools/training)) | 94, then 22 | 0.997 | 0.998 | 0.999 | 0.972 |
 | PP-OCRv4 | text (tempo words, metronome marks) | det + rec + cls, ONNX | pretrained by PaddleOCR | – | – | – | – | – |
 
-![Validation mAP50-95 per training epoch: SegDet reaches 0.891, the retrained JP 0.972 and DxpDet 0.751](docs/training_curves.png)
+![Validation mAP50-95 per training epoch: SegDet reaches 0.891, the retrained JP 0.972 and the retrained DxpDet 0.994](docs/training_curves.png)
 
 These numbers are from validation data that looks a lot like the training set (JP's crops come from the same generator), so the real test is the end-to-end eval below on real scans and fonts it hasn't seen.
 
@@ -56,10 +56,10 @@ Two test sets, both checked against the click track the app would actually play:
 
 | | Real pages | Synthetic scans | Synthetic phone photos |
 |---|---|---|---|
-| Pages with every measure found | **18 / 18** | **97.5%** (39/40) | **85%** (34/40) |
-| … grand staff / single staff | – | 100% / 92% | 96% / 58% |
+| Pages with every measure found | **18 / 18** | **100%** (40/40) | **97.5%** (39/40) |
+| … grand staff / single staff | – | 100% / 100% | 96% / 100% |
 | First time signature right | **9 / 9** | **100%** (30/30) | **100%** (30/30) |
-| Every measure's meter right (average per page) | – | 98% | 97% |
+| Every measure's meter right (average per page) | – | 100% | 99.8% |
 | Tempo word read | – | 96% (25/26) | 100% (26/26) |
 | Metronome mark read (♩ = N) | – | 89% (25/28) | 96% (27/28) |
 | BPM invented where none is printed | – | 0 of 12 pages | 0 of 12 pages |
@@ -74,7 +74,7 @@ Details are in [docs/EVALUATION.md](docs/EVALUATION.md).
 ## Known limitations and roadmap
 
 - **Time signatures.** JP doesn't have classes for rarer meters like 13/16 or 5/8, so it skips them or picks the closest one it knows. A digit clipped by the edge of a measure box can also get misread (like 3/8 turning into 8/8), and more real scans would help since most of its training data is generated.
-- **Single-staff phone photos.** Only 58% of pages gets every measure. DxpDet was trained on 140 handwritten pages, so adding printed single-staff data should help.
+- **Single-staff parts.** Every test photo gets every measure, but only 7 of 11 real printed parts do. DxpDet was trained mostly on generated pages, so adding real printed single-staff data should help.
 - **Repeats are not read.** Repeat signs, first/second endings, and D.C./D.S. aren't detected yet, so the click track just plays straight through once as written, and pickup measures count as full bars.
 - **Tempo.** Only the first tempo marking on a page counts. Mid-page changes like rit. or a new tempo aren't followed, and the note value on metronome marks (♩ or ♩.) isn't read.
 - **Timing.** Clicks schedule against absolute times so they don't drift, though it's not sample-accurate audio scheduling.
