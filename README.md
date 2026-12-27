@@ -6,6 +6,8 @@ Mezzo reads sheet music from a photo or PDF and builds a click track that follow
 - Spring Boot backend paired with a React admin page
 - Python service running three ONNX detectors plus OCR for tempo text
 
+<p align="center"><img src="docs/scan-demo.gif" width="800" alt="Mezzo web demo: a piano score is read, its measures and time signatures are boxed, and the click track plays"></p>
+
 <p align="center"><img src="docs/demo.gif" width="250" alt="Mezzo app: score library, metronome, and a score's measure-by-measure click track"></p>
 
 ## How it works
