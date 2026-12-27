@@ -19,6 +19,13 @@ def test_defaults_and_tempo_words():
     assert [p['bpm'] for p in ct.build([page('', bpm=200), page('', tempo='lento')])] == [200, 41]
 
 
+def test_a_multi_measure_rest_is_several_measures():
+    score = dict(page('4-4', '', '3-4'), rests={1: {2: 8}})
+    track = ct.build([score])
+    assert [(p['first'], p['last'], p['beat']) for p in track] == [(1, 9, 4), (10, 10, 3)]
+    assert len(ct.schedule(track)[0]) == 9 * 4 + 3
+
+
 def test_more_than_nine_lines_and_measures_stay_in_order():
     beat = {line: {m: '' for m in range(1, 13)} for line in range(1, 12)}
     beat[10][11] = '2-4'

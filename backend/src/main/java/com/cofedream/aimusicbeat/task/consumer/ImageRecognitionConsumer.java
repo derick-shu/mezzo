@@ -202,7 +202,7 @@ public class ImageRecognitionConsumer {
                                 musicBeat.setBpm(pageBpm);
                                 musicBeat.setBeat(beat);
                                 musicBeat.setNote(note);
-                                musicBeat.setLoops(1); // Default to 1
+                                musicBeat.setLoops(measuresAt(res.getRests(), j, k));
                                 List<Integer> beatAccents = new ArrayList<>(Collections.nCopies(beat, 1));
                                 if (beat > 0) {
                                     beatAccents.set(0, 0); // First note is strong accent
@@ -232,7 +232,7 @@ public class ImageRecognitionConsumer {
                                 && pre.getBeat() == musicBeat.getBeat()
                                 && pre.getNote() == musicBeat.getNote()) {
                                 // Consecutive notes
-                                pre.setLoops(pre.getLoops() + 1);
+                                pre.setLoops(pre.getLoops() + musicBeat.getLoops());
                             } else {
                                 pre = musicBeat;
                                 userMusicBeatPage.add(pre);
@@ -260,6 +260,16 @@ public class ImageRecognitionConsumer {
         });
     }
 
+    /**
+     * How many measures one detected measure stands for: the number printed above a multi-measure rest,
+     * or 1 for an ordinary measure.
+     */
+    static int measuresAt(Map<String, Map<String, Integer>> rests, int line, int measure) {
+        Map<String, Integer> row = rests == null ? null : rests.get(String.valueOf(line));
+        Integer count = row == null ? null : row.get(String.valueOf(measure));
+        return count == null || count < 1 || count > 99 ? 1 : count;
+    }
+
     @NoArgsConstructor
     @Data
     private static class Res {
@@ -278,6 +288,9 @@ public class ImageRecognitionConsumer {
         public static class ResDTO {
             @JsonProperty("beat")
             private Map<String, Map<String, String>> beat;
+            /** Multi-measure rests: line -> measure -> how many measures it stands for. */
+            @JsonProperty("rests")
+            private Map<String, Map<String, Integer>> rests;
             @JsonProperty("velocity")
             private MusicTempo velocity;
             @JsonProperty("bpm")

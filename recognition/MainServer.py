@@ -2,7 +2,8 @@
 
 Reads one sheet-music page and returns what a click track needs:
 the tempo marking, an optional metronome number, and a grid of measures with the
-time signature detected in each one ({line: {measure: "3-4" or ""}}).
+time signature detected in each one ({line: {measure: "3-4" or ""}}). A multi-measure rest is one
+measure in the grid; "rests" says how many measures it stands for ({line: {measure: 8}}).
 """
 import base64
 import re
@@ -15,7 +16,7 @@ from flask import request
 
 from DetTool import YoloCvnn
 from onnxocr import OcrDet
-from Tool import CvTool, Log
+from Tool import CvTool, Log, MultiRest
 
 server = flask.Flask(__name__)
 
@@ -65,10 +66,10 @@ class ImgProcess(object):
         # Default for callers that still use /SetModel; /RunImage can pass "Model" per request instead.
         self.single_staff = False
 
-    def Imgool(self, image, crop=True):
+    def Imgool(self, image, crop=True, full=False):
         """Resize to 2048 px wide, pad, straighten, and (for single-staff music) crop to the page.
 
-        Output is grayscale at about half that resolution (see CvTool.GetRectImage).
+        Output is grayscale at about half that resolution (see CvTool.GetRectImage), or at all of it with full=True.
         """
         h, w, _ = image.shape
         s = 2048 / w
@@ -80,7 +81,7 @@ class ImgProcess(object):
         if crop:
             img, t = CvTool.GetRectImage(ning, 0, 0)
         else:
-            img, t = CvTool.GetRotatedPage(ning, 0, 0)
+            img, t = CvTool.GetRotatedPage(ning, 0, 0, full)
         return img
 
     def RunOcr(self, image):
@@ -155,10 +156,36 @@ class ImgProcess(object):
             Res = [r for r in self.JTDet.RunTool(bimg) if int(r[4]) == 0]
         RectList = self.SortParagraph(Res)
         JpRes, DarwL = self.RunJP(img, RectList)
+        rests = self.RunRests(image, img, RectList) if single_staff else {}
         detimg = self.Darw(bimg, Res, DarwL, tempo)
-        Result = {"velocity": tempo, "bpm": bpm, "beat": JpRes}
+        for k, v in rests.items():
+            for m, bars in v.items():
+                x1, y1, x2, y2 = RectList[k][m - 1]
+                self.PutText(detimg, f'x{bars}', int(x1) + 6, int(y2) - 6)
+        Result = {"velocity": tempo, "bpm": bpm, "beat": JpRes, "rests": rests}
         Log.WriteLog("Result=" + str(Result))
         return Result, detimg
+
+    def RunRests(self, image, Img, RectList):
+        """{line: {measure: number of measures}} for every multi-measure rest. Single-staff music only."""
+        page = []
+
+        def sharp():  # the full-size page is only needed when there is a rest to read
+            if not page:
+                page.append(self.Imgool(image, crop=False, full=True))
+            return page[0]
+
+        found = {}
+        for k, v in RectList.items():
+            for m, rect in enumerate(v, 1):
+                try:
+                    bars = MultiRest.read_bars(Img, rect, sharp)
+                except Exception as ex:  # an unreadable rest counts as one measure, it must not lose the page
+                    Log.WriteLog(f"RunRests line {k} measure {m}: {ex}")
+                    continue
+                if bars > 1:
+                    found.setdefault(k, {})[m] = bars
+        return found
 
     def SaveImg(self, Img, RectList):
         """Debug helper: write the first measure of each line to disk (how JP training crops were made)."""

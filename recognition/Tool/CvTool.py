@@ -129,8 +129,9 @@ def GetRectImage(image,k,T):
     crimage = rotated[y:y + h, x:x + w]
     return crimage, T
 
-def GetRotatedPage(image, k=0, T=0):
+def GetRotatedPage(image, k=0, T=0, full=False):
     """Straighten the page at the same half resolution as GetRectImage, without cropping.
+    full=True gives the same page at full resolution (every coordinate doubled), for reading small text.
 
     Grand-staff detection (SegDet) is more reliable on phone photos when the page is not cropped,
     because the brightness-based crop can cut off the edge of the music under uneven lighting.
@@ -142,6 +143,11 @@ def GetRotatedPage(image, k=0, T=0):
         angle = GetAngle(r_img, k, T)
     except Exception:
         angle = 0.0
+    if full:
+        w, h = w // 2 * 2, h // 2 * 2
+        M = cv2.getRotationMatrix2D((w // 4 * 2, h // 4 * 2), angle, 1.0)
+        page = cv2.cvtColor(image[:h, :w], cv2.COLOR_BGR2GRAY)
+        return cv2.warpAffine(page, M, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE), T
     M = cv2.getRotationMatrix2D((w // 4, h // 4), angle, 1.0)
     return cv2.warpAffine(gray, M, (w // 2, h // 2), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE), T
 

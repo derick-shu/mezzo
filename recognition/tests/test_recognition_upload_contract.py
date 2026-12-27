@@ -7,6 +7,7 @@ import cv2
 import numpy as np
 
 import MainServer
+from Tool import MultiRest
 
 
 class FakeOCR:
@@ -108,6 +109,45 @@ class RunJPTest(unittest.TestCase):
         self.assertEqual("", p.PickMeter([warning], 100))
         self.assertEqual("3-4", p.PickMeter([warning, own], 100))
         self.assertEqual("", p.PickMeter([], 100))
+
+
+class MultiRestTest(unittest.TestCase):
+    """A drawn staff: five lines 9 px apart from y=60, a box with the usual room, and what is put on it."""
+    BOX = (20, 34, 300, 122)
+
+    def staff(self):
+        img = np.full((140, 320), 255, np.uint8)
+        for k in range(5):
+            cv2.line(img, (20, 60 + 9 * k), (300, 60 + 9 * k), 0, 1)
+        return img
+
+    def rest(self, text):
+        img = self.staff()
+        cv2.rectangle(img, (60, 75), (260, 81), 0, -1)
+        (w, _), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_COMPLEX, 0.75, 2)
+        cv2.putText(img, text, (160 - w // 2, 55), cv2.FONT_HERSHEY_COMPLEX, 0.75, 0, 2, cv2.LINE_AA)
+        return img
+
+    def test_the_number_above_a_thick_bar_is_the_number_of_measures(self):
+        for number in (2, 4, 7, 12, 16):
+            self.assertEqual(number, MultiRest.read_bars(self.rest(str(number)), self.BOX), number)
+
+    def test_a_bar_without_a_number_is_one_measure(self):
+        self.assertEqual(1, MultiRest.read_bars(self.rest(""), self.BOX))
+
+    def test_a_number_without_a_bar_is_one_measure(self):
+        img = self.staff()  # a rehearsal or measure number over an ordinary measure
+        cv2.putText(img, "8", (152, 55), cv2.FONT_HERSHEY_COMPLEX, 0.75, 0, 2, cv2.LINE_AA)
+        self.assertEqual(1, MultiRest.read_bars(img, self.BOX))
+
+    def test_short_beams_in_a_row_are_not_a_rest_bar(self):
+        img = self.rest("8")
+        for x in range(90, 250, 40):
+            img[70:86, x:x + 16] = 255
+        self.assertEqual(1, MultiRest.read_bars(img, self.BOX))
+
+    def test_a_box_past_the_page_edge_does_not_crash(self):
+        self.assertEqual(1, MultiRest.read_bars(self.staff(), (-5, -9, 4, 3)))
 
 
 class RoutesTest(unittest.TestCase):

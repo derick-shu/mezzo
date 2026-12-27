@@ -28,12 +28,13 @@ def build(pages, bpm=None):
                 meter = res['beat'][line][column]
                 if meter:
                     beat, note = map(int, meter.split('-'))
-                number += 1
+                first = number + 1
+                number += res.get('rests', {}).get(line, {}).get(column, 1)  # a multi-measure rest is several measures
                 last = track[-1] if track else None
                 if last and (last['page'], last['beat'], last['note'], last['bpm']) == (page, beat, note, page_bpm):
                     last['last'] = number
                 else:
-                    track.append(dict(page=page, first=number, last=number, beat=beat, note=note, bpm=page_bpm))
+                    track.append(dict(page=page, first=first, last=number, beat=beat, note=note, bpm=page_bpm))
     return track
 
 

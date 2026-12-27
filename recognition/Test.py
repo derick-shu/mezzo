@@ -24,7 +24,7 @@ def run_image(path, model="dual"):
     if 'msg' in result:
         raise SystemExit(result['msg'])
     res = result['Res']
-    measures = sum(len(line) for line in res['beat'].values())
+    measures = sum(len(line) for line in res['beat'].values()) + sum(n - 1 for line in res['rests'].values() for n in line.values())
     print(f"tempo: {res['velocity'] or '-'}  bpm: {res['bpm'] or '-'}  lines: {len(res['beat'])}  measures: {measures}")
     for line, cells in res['beat'].items():
         print(f"  line {line}: " + " ".join(sig or "." for sig in cells.values()))

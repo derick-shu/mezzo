@@ -28,15 +28,15 @@ def load_pipeline():
 
 
 def click_track(pages):
-    """Mirror backend ImageRecognitionConsumer: pages = [(tempo, bpm, grid)] -> [meters per page]."""
+    """Mirror backend ImageRecognitionConsumer: pages = [(tempo, bpm, grid, rests)] -> [meters per page]."""
     beat, note, out = 4, 4, []
-    for tempo, bpm, grid in pages:
+    for tempo, bpm, grid, rests in pages:
         meters = []
         for line in sorted(grid, key=int):
             for col in sorted(grid[line], key=int):
                 if grid[line][col]:
                     beat, note = map(int, grid[line][col].split('-'))
-                meters.append(f'{beat}/{note}')
+                meters += [f'{beat}/{note}'] * rests.get(line, {}).get(col, 1)  # a multi-measure rest is several measures
         out.append(meters)
     return out
 
@@ -95,8 +95,8 @@ def main():
                 res, _ = jt.RunTool(img, single_staff=not m['grand'])
                 times.append(time.perf_counter() - t)
                 grid = {int(k): {int(c): v for c, v in row.items()} for k, row in res['beat'].items()}
-                results.append((res['velocity'], res['bpm'], grid))
-            for m, meters, (tempo, bpm, _) in zip(pages, click_track(results), results):
+                results.append((res['velocity'], res['bpm'], grid, res['rests']))
+            for m, meters, (tempo, bpm, _, _) in zip(pages, click_track(results), results):
                 gt = [NORM.get(x, x) for x in m['meters']]
                 first_page = m['page'] == 1
                 recs.append(dict(
